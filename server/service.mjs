@@ -26,7 +26,7 @@ import {createReplyDrafts} from './reply-drafts.mjs';
 import {createLocalEmail} from './local-email.mjs';
 import {createProactiveDrafts} from './proactive-drafts.mjs';
 import {createStateLibrary} from './state-library.mjs';
-import {buildApprovalInbox} from './approval-inbox.mjs';
+import {buildApprovalInbox,decide as decideApproval} from './approval-inbox.mjs';
 import {createInboxLibrary} from './approval-inbox-library.mjs';
 
 const now=()=>new Date().toISOString();
@@ -455,6 +455,23 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
         reminderFields(p,['matterId']);const m=matter(p.matterId);
         return buildApprovalInbox({scope:{workspaceId:m.workspaceId,matterId:m.id},proposals:store.listAgentProposals(m.workspaceId,m.id),
           reminders:store.listReminders(m.workspaceId,m.id),now:plannerNow().toISOString(),...createInboxLibrary({publicLibrary})});
+      }
+      case 'approval.decide': {
+        // Decide desde la bandeja: el servidor RECONSTRUYE la vista y exige la huella que vio el abogado.
+        // Luego delega en las acciones existentes, que revalidan dentro de su propia transacción.
+        reminderFields(p,['matterId','kind','itemId','action','fingerprint']);
+        if(!['agent','reminder'].includes(p.kind)||!['approve','reject'].includes(p.action)||!identifier(p.itemId)||typeof p.fingerprint!=='string')throw new Error('Decisión de bandeja inválida.');
+        const m=matter(p.matterId);
+        const inbox=buildApprovalInbox({scope:{workspaceId:m.workspaceId,matterId:m.id},proposals:store.listAgentProposals(m.workspaceId,m.id),
+          reminders:store.listReminders(m.workspaceId,m.id),now:plannerNow().toISOString(),...createInboxLibrary({publicLibrary})});
+        const item=inbox.items.find(entry=>entry.id===p.itemId&&entry.kind===p.kind);
+        if(!item)throw new Error('El pendiente ya no está en la bandeja.');
+        const verdict=decideApproval(item,{action:p.action,fingerprint:p.fingerprint});
+        if(!verdict.ok)throw new Error({stale:'El pendiente cambió desde que lo viste: vuelve a revisarlo.',blocked:'No se puede aprobar: le falta una fuente verificable.',expired:'La propuesta venció.',terminal:'El pendiente ya fue decidido.'}[verdict.error]??'Decisión de bandeja inválida.');
+        const result=p.kind==='agent'
+          ?await dispatch(p.action==='approve'?'agent.approve':'agent.reject',{proposalId:item.id})
+          :await dispatch('reminder.update',{matterId:m.id,reminderId:item.id,status:p.action==='approve'?'approved':'dismissed'});
+        return {decision:verdict.status,result};
       }
       case 'reminder.update': {
         reminderFields(p,['matterId','reminderId','status']);

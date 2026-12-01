@@ -98,7 +98,8 @@ function item(raw, kind, scope, now, libs) {
   if (typeof raw.action !== 'string' || typeof raw.argsHash !== 'string' || !SHA.test(raw.argsHash) || !object(raw.args)) fail('invalid_item');
   // El hash guardado debe corresponder a los argumentos que se muestran: nunca se confía en él a ciegas.
   if (agentArgsHash(raw.args) !== raw.argsHash) fail('args_mismatch','Bandeja: los argumentos no coinciden con su huella.');
-  base = {kind, id:id(raw.id,'invalid_item'), title:raw.action.slice(0,120), status:raw.status === 'pending' ? 'pending' : String(raw.status),
+  // Título legible para el abogado: el título de los argumentos si existe; si no, la acción técnica.
+  base = {kind, id:id(raw.id,'invalid_item'), action:raw.action.slice(0,120), title:(typeof raw.args.title === 'string' && raw.args.title.trim() ? raw.args.title : raw.action).slice(0,200), status:raw.status === 'pending' ? 'pending' : String(raw.status),
    expiresAt:raw.expiresAt, argsHash:raw.argsHash,
    legalClaim:citations.length > 0 || (raw.action === 'reminder.create' && raw.args.kind === 'deadline')};
   time(base.expiresAt,'invalid_item'); // el servicio siempre fija expiresAt
