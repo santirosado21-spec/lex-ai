@@ -1,0 +1,51 @@
+{
+ "schemaVersion": 1,
+ "status": "candidate-not-adopted-pending-QA",
+ "lawId": "MX-FED-LGOAAC",
+ "title": "LEY General de Organizaciones y Actividades Auxiliares del Crédito",
+ "officialUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LGOAAC.pdf",
+ "authority": "Cámara de Diputados del H. Congreso de la Unión",
+ "retrievedAt": "2026-11-18T06:01:38.371Z",
+ "httpStatus": 200,
+ "robotsHttpStatus": 404,
+ "pdfSha256": "54747e6ec98327430ccf77b2acc5ba3033ef64f42d8d7f1fdee957755070f683",
+ "pdfBytes": 1467304,
+ "pdfPages": 148,
+ "pdfPath": "artifacts/legal-candidates/lgoaac-2026-11-18/snapshots/lgoaac/54747e6ec98327430ccf77b2acc5ba3033ef64f42d8d7f1fdee957755070f683.pdf (not committed)",
+ "textExtraction": {
+  "tool": "pdftotext -layout",
+  "textSha256": "b4953f923a780768935ed2ab5a0370e19d452ba2fd9f29f6b7029f76aa087ed9",
+  "characters": 571276
+ },
+ "publisherDeclaredLastReform": "DOF 14-11-2025",
+ "catalogIndexRow": "resources/legal-library-catalog.json lawId MX-FED-LGOAAC",
+ "licenseBasis": "official-legislative-text per resources/legal-library-catalog.json reuseBasis (statutory text only; not an individualized license opinion)",
+ "validation": {
+  "articleHeadingsDistinct": 103,
+  "firstArticle": 1,
+  "lastArticle": 103,
+  "gapsInSequence": [],
+  "hasTransitorios": true,
+  "headerMatchesCatalogReform": true,
+  "notChecked": [
+   "currentness beyond the publisher's declared last reform",
+   "text-level fidelity sample (910-sample method not applied)",
+   "reference to other statutes' articles inside the text",
+   "direct fetch of dof.gob.mx (not reachable from this session)",
+   "internal cross-references to other statutes",
+   "other reforms after 14-11-2025",
+   "fidelity sample"
+  ],
+  "robotsNote": "robots.txt on diputados.gob.mx returned 404: absence of rules, not a verified allow.",
+  "dofCrossCheck": {
+   "date": "2026-11-18",
+   "source": "https://www.diputados.gob.mx/LeyesBiblio/ref/lgoaac/LGOAAC_ref27_14nov25.pdf",
+   "sourceNature": "Cámara de Diputados copy of the DOF 14-11-2025 (Edición Vespertina) omnibus decree; not fetched from dof.gob.mx",
+   "sourceSha256": "15678aaed27ce2cbb7b2b535777f8a032ed5f4a6f67b5132c0ee28c24befb8ca",
+   "decreeProvisionOnThisLaw": "Artículo Cuadragésimo Noveno: reforms the third paragraph of art. 88 Bis 4",
+   "result": "The reformed paragraph's text appears verbatim in the candidate text (whitespace-normalized) and is annotated 'Párrafo reformado DOF 14-11-2025'. No other LGOAAC provision found in the decree.",
+   "scope": "One paragraph checked. Not a full fidelity audit, not a currentness check beyond that date."
+  }
+ },
+ "limits": "Candidate in a separate area. Not added to the frozen public library, not signed, not used by the app. Currentness not verified."
+}

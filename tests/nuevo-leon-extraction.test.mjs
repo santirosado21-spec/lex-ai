@@ -11,7 +11,14 @@ import {CAPTURE_ROOT,DOCUMENTS,FROZEN_HASHES,extractionPlan,runResearchExtractio
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const date='2026-11-10T17:51:42.589Z';
 const article='ARTÍCULO 1.- Este texto totalmente sintético prueba referencias de página y procedencia sin reproducir datos de personas o asuntos.';
-const fake=async(_file,source,metadata)=>extractArticles([{number:1,text:article+'\nTRANSITORIOS'}],source,metadata);
+// La herramienta NL está CONGELADA en producción al parser pineado
+// (FROZEN_HASHES: server/legal-library.mjs@84d8eb4d, EXTRACTOR_VERSION=22).
+// Este fixture emula ESE parser pineado: parsea con el código vigente y
+// re-sella extractorVersion al contrato pineado (22), que es lo que
+// quarantineExtraction exige. Sin el re-sello, cualquier bump de
+// EXTRACTOR_VERSION (p. ej. v24 federal) rompe estos tests aunque la
+// herramienta de producción siga correctamente cerrada por source-drift.
+const fake=async(_file,source,metadata)=>({...await extractArticles([{number:1,text:article+'\nTRANSITORIOS'}],source,metadata),extractorVersion:22});
 
 async function setup(t){
   const root=await realpath(await mkdtemp(path.join(tmpdir(),'lex-nl-offline-')));t.after(()=>rm(root,{recursive:true,force:true}));
@@ -74,14 +81,14 @@ test('offline extraction preserves exact source/hash/pages, quarantines every re
 
 test('abbreviated Civil headings are recognized and preserved in quarantine with provenance',async t=>{
   const {options,root}=await setup(t);
-  const report=await runResearchExtraction({...options,extractor:async(_file,source,meta)=>extractArticles([{number:1,text:'Art. 1o.- Texto sintético con encabezado abreviado y contenido propio verificable para segmentación.\nTRANSITORIOS'}],source,meta)});
+  const report=await runResearchExtraction({...options,extractor:async(_file,source,meta)=>({...await extractArticles([{number:1,text:'Art. 1o.- Texto sintético con encabezado abreviado y contenido propio verificable para segmentación.\nTRANSITORIOS'}],source,meta),extractorVersion:22})});
   assert.equal(report.state,'complete-quarantine');assert.equal(report.documents.length,2);
   for(const d of report.documents){const saved=await read(root,report.artifactDirectory+'/'+d.extractionPath);assert.equal(saved.records.length,1);assert.equal(saved.records[0].articleId,'1');assert.equal(saved.records[0].status,'quarantined');assert.equal(saved.records[0].trainingExported,false);assert.equal(saved.coverage.pages,1);}
 });
 
 test('declared reform is recognized only from parser text; query dates never supply it',async t=>{
   const {options,root}=await setup(t);
-  const report=await runResearchExtraction({...options,extractor:async(_file,source,meta)=>extractArticles([{number:1,text:'Última Reforma 02/01/2025\n'+article+'\nTRANSITORIOS'}],source,meta)});
+  const report=await runResearchExtraction({...options,extractor:async(_file,source,meta)=>({...await extractArticles([{number:1,text:'Última Reforma 02/01/2025\n'+article+'\nTRANSITORIOS'}],source,meta),extractorVersion:22})});
   const saved=await read(root,report.artifactDirectory+'/nl-civil.extraction.json');
   assert.equal(saved.declaredAmendedAt,'2025-01-02');assert.equal(saved.parserTechnicalVersionDate,'2025-01-02');
   assert.equal(saved.effectiveAt,null);assert.equal(saved.legalDateBasis,'unverified-publisher-declaration');
@@ -173,4 +180,17 @@ test('fixture pins cannot select other files/URLs or enable actual parser',async
   const changed=structuredClone(pins);changed.documents[0].url='https://www.hcnl.gob.mx/other.pdf';
   await assert.rejects(runResearchExtraction({...options,fixturePins:changed}),error=>error.code==='source-drift');
   await assert.rejects(verifyInputs({repositoryRoot:root,fixturePins:changed,extractor:fake}),error=>error.code==='source-drift');
+});
+
+test('parser vigente SIN el sello del parser pineado sigue rechazado (compuerta parser-provenance)',async t=>{
+  // Guardia de fidelidad del re-sello: si la salida real del parser vigente (v24+)
+  // pasara sin re-sellar, la compuerta estaría rota. La equivalencia v22==v24 en los
+  // inputs de fixture está verificada contra el parser pineado real
+  // (legal-library.mjs@84d8eb4d) en docs/qa/nuevo-leon-extraction-causa-raiz-2026-11-13.md.
+  const {options,root}=await setup(t);
+  const report=await runResearchExtraction({...options,extractor:async(_f,s,m)=>extractArticles([{number:1,text:article+'\nTRANSITORIOS'}],s,m)});
+  assert.equal(report.state,'partial-quarantine');
+  assert.equal(report.documents[0].state,'failed');
+  assert.equal(report.documents[0].errorCategory,'parser-provenance');
+  assert.equal(report.notExtracted.length,2);
 });
