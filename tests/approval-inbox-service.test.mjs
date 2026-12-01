@@ -37,11 +37,15 @@ test('approval.inbox lista lo pendiente del asunto, bloquea plazos sin fuente y 
  assert.equal(byId[plazo.id].canApprove, false);
  assert.match(byId[plazo.id].blockers.join(' '), /sin fuente verificable/);
  assert.equal(byId[seguimiento.id].canApprove, true);
- assert.deepEqual(inbox.counts, {total:2, ready:1, blocked:1});
+ assert.deepEqual(inbox.counts, {total:2, shown:2, ready:1, blocked:1});
  // Sólo lectura: las propuestas siguen pendientes e intactas.
  const pending = await service.dispatch('agent.pending', {matterId:a.id});
  assert.equal(pending.length, 2);
  assert.ok(pending.every(p => p.status === 'pending'));
+ const reminders = await service.dispatch('reminder.list', {matterId:a.id});
+ assert.equal(reminders.length, 1);
+ assert.equal(reminders[0].status, 'approved');
+ assert.deepEqual(await service.dispatch('approval.inbox', {matterId:a.id}), inbox); // determinista y sin efectos
  assert.equal(fetched(), 0);
 });
 
@@ -54,7 +58,7 @@ test('approval.inbox exige un asunto válido del despacho y rechaza campos extra
 // Biblioteca pública FICTICIA con la misma identidad de artículo que public-library.mjs.
 function fakeLibrary() {
  const lawId = 'MX-FED-FICTICIA', version = 'MX-FED-FICTICIA@2025-03-15+0123456789abcdef';
- const text = 'Artículo 7. Las partes ficticias deberán:\nI. Señalar domicilio;\nII.- Exhibir identificación ficticia, y\nIII) Firmar el escrito.';
+ const text = 'Artículo 7. Las partes ficticias deberán:\nI. Señalar domicilio;\nII.- Exhibir identificación ficticia, y\nIII) Firmar el escrito.\nCC. Juez ficticio.';
  const id = 'PUB-' + sha(`${version}:art:7`);
  const library = {getSource(requested) { if (requested === id) return {id, lawId, version, article:'7', title:'Ley Ficticia', text}; return null; }};
  return {library, lawId, version, text};
@@ -62,7 +66,11 @@ function fakeLibrary() {
 
 test('el adaptador sólo reconoce la edición cargada exacta y verifica fracciones', () => {
  const {library, lawId, version, text} = fakeLibrary();
- assert.deepEqual(fractionsOf(text), ['I','II','III']);
+ assert.deepEqual(fractionsOf(text), ['I','II']); // «III)» es inciso/forma no aceptada: no cuenta
+ // Siglas y letras sueltas no son fracciones; sólo la secuencia I, II, III… desde I.
+ for (const noise of ['LIC. Juan Ficticio', 'CC. Jueces', 'LI. x', 'XL. x', 'CIVIL\nCV. x', 'C.- x', '  V - x', 'C) inciso'])
+  assert.deepEqual(fractionsOf(noise), [], noise);
+ assert.deepEqual(fractionsOf('I. uno\nCC. salto\nII. dos\nIV. salto\nIII.- tres'), ['I','II','III']);
  const {lookup} = createInboxLibrary({publicLibrary:library});
  const cite = over => ({lawId, articleId:'7', fraction:'II', versionId:version, versionDate:'2025-03-15', passageSha256:passageSha256(text), ...over});
  const scope = {workspaceId:'ws-f', matterId:'asunto-f'};
@@ -71,6 +79,8 @@ test('el adaptador sólo reconoce la edición cargada exacta y verifica fraccion
  assert.equal(run(cite()).sources[0].status, 'verified');
  assert.equal(run(cite()).canApprove, true);
  assert.equal(run(cite({fraction:'IV'})).sources[0].status, 'fraction_unverified');
+ assert.equal(run(cite({fraction:'III'})).sources[0].status, 'fraction_unverified');
+ assert.equal(run(cite({fraction:'CC'})).sources[0].status, 'fraction_unverified');
  assert.equal(run(cite({versionId:`${lawId}@2024-01-01+ffffffffffffffff`})).sources[0].status, 'missing');
  assert.equal(run(cite({articleId:'8'})).sources[0].status, 'missing');
  assert.equal(run(cite({lawId:'MX-FED-OTRA', versionId:version})).sources[0].status, 'missing');

@@ -5,16 +5,28 @@
 //  - Sólo se reconoce una cita cuyo versionId coincide EXACTAMENTE con la edición cargada; una
 //    versión distinta no se encuentra y la fuente queda «missing» (bloquea). No se inventa versión.
 //  - No hay lista de versiones: `latestVersion` no se ofrece (la vigencia sigue sin verificarse).
-//  - Las fracciones se reconocen sólo como numerales romanos al inicio de línea ("II.", "II.-",
-//    "II)"); si el texto no las muestra así, la fracción citada queda sin verificar (bloquea).
+//  - Las fracciones se reconocen sólo como numerales romanos estrictos al inicio de línea ("II.", "II.-")
+//    y en secuencia desde I; si el texto no las muestra así, la fracción citada queda sin verificar (bloquea).
 import {createHash} from 'node:crypto';
 
 const sha256 = text => createHash('sha256').update(text).digest('hex');
-const FRACTION = /(?:^|\n)[ \t]*([IVXLC]{1,8})[ \t]*(?:\.-|\.–|\.|-|–|\))/g;
+// Numeral romano estricto (1..3999, sin vacío) al inicio de línea, seguido de «.», «.-» o «.–» y un espacio.
+// No se aceptan «)» ni «-» sueltos (incisos y guiones). Además las fracciones de una ley van en secuencia
+// I, II, III…: sólo se conserva el prefijo consecutivo desde I, así «CC.» o «LIC.» sueltos nunca cuentan.
+const FRACTION = /(?:^|\n)[ \t]*(M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))[ \t]*(?:\.-|\.–|\.)[ \t]/g;
+const ROMAN = {M:1000, D:500, C:100, L:50, X:10, V:5, I:1};
+const romanValue = text => [...text].reduce((sum, ch, i, all) => { const v = ROMAN[ch], next = ROMAN[all[i + 1]] ?? 0; return sum + (v < next ? -v : v); }, 0);
 
 export function fractionsOf(text) {
  if (typeof text !== 'string') return [];
- return [...new Set([...text.matchAll(FRACTION)].map(m => m[1]))];
+ const out = [];
+ for (const match of text.matchAll(FRACTION)) {
+  const numeral = match[1];
+  if (!numeral) continue;
+  if (romanValue(numeral) === out.length + 1) out.push(numeral);
+  if (out.length >= 300) break;
+ }
+ return out;
 }
 
 export function createInboxLibrary({publicLibrary} = {}) {
