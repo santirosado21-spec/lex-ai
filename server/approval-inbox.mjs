@@ -84,6 +84,19 @@ function verify(source, {lookup, latestVersion}) {
  return {...source, title, status:'verified'};
 }
 
+/** Valida y normaliza las citas que un agente adjunta a su propuesta (mismas reglas que la bandeja). */
+export function validateCitations(list) {
+ if (!Array.isArray(list) || list.length === 0 || list.length > MAX_SOURCES) fail('invalid_source');
+ const out = list.map(citation);
+ if (new Set(out.map(s => JSON.stringify([s.lawId, s.versionId, s.articleId, s.fraction]))).size !== out.length) fail('duplicate_source');
+ return out;
+}
+/** Verifica citas contra la biblioteca local; devuelve el estado de cada una (verified, changed, missing…). */
+export function verifyCitations(list, libs) {
+ if (!libs || typeof libs.lookup !== 'function') fail('invalid_library');
+ return validateCitations(list).map(source => verify(source, libs));
+}
+
 const BLOCKS = {missing:'Fuente no encontrada en la biblioteca local.', changed:'El texto de la fuente cambió desde que se propuso.',
  fraction_unverified:'La fracción citada no consta en el artículo de la biblioteca local.',
  superseded:'Hay una versión posterior (o sin fecha) del instrumento: confirma vigencia antes de aprobar.'};
