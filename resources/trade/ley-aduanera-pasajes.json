@@ -1,0 +1,287 @@
+{
+  "36": [
+    {
+      "page": 25,
+      "locator": "párrafo primero",
+      "text": "Quienes introduzcan o extraigan mercancías del territorio nacional destinándolas a un régimen aduanero, están obligados a transmitir a las autoridades aduaneras, a través del sistema electrónico aduanero, en documento electrónico, un pedimento con información referente a las citadas mercancías, en los términos y condiciones que establezca el Servicio de Administración Tributaria mediante reglas, empleando la firma electrónica avanzada, el sello digital u otro medio tecnológico de identificación."
+    },
+    {
+      "page": 25,
+      "locator": "párrafo tercero",
+      "text": "En los pedimentos en los que aparezca la firma electrónica avanzada, sello digital u otro medio tecnológico de identificación y el código de aceptación generado por el sistema electrónico aduanero, se considerará que fueron transmitidos y efectuados por la persona a quien corresponda dicha firma electrónica avanzada, sello digital u otro medio tecnológico de identificación, ya sea del importador, exportador, agente aduanal, agencia aduanal o de sus mandatarios autorizados."
+    }
+  ],
+  "36-A": [
+    {
+      "page": 25,
+      "locator": "párrafo primero",
+      "text": "Para efectos del artículo 36, en relación con el artículo 6o. de esta Ley, y demás disposiciones jurídicas aplicables, el agente aduanal, la agencia aduanal y quienes introduzcan o extraigan mercancías del territorio nacional para destinarlas a un régimen aduanero, están obligados a transmitir en documento electrónico o digital como anexos al pedimento, excepto lo previsto en las disposiciones jurídicas aplicables, la información que a continuación se describe, la cual deberá contener el acuse generado por el sistema electrónico aduanero, conforme al cual se tendrá por transmitida y presentada:"
+    },
+    {
+      "page": 26,
+      "locator": "fracción I, inciso a)",
+      "text": "La relativa al valor y demás datos relacionados con la comercialización de las mercancías, contenidos en el comprobante fiscal digital o documento equivalente, cuando el valor en aduana de las mismas se determine conforme al valor de transacción, declarando el acuse correspondiente que se prevé en el artículo 59-A de la presente Ley."
+    },
+    {
+      "page": 26,
+      "locator": "fracción I, inciso b)",
+      "text": "La contenida en el conocimiento de embarque, lista de empaque, guía o demás documentos de transporte, y que requiera el Servicio de Administración Tributaria mediante reglas, declarando el acuse que se prevé en el artículo 20, fracción VII de la presente Ley o el número de documento de transporte que corresponda."
+    }
+  ],
+  "64": [
+    {
+      "page": 46,
+      "locator": "párrafo primero",
+      "text": "La base gravable del impuesto general de importación es el valor en aduana de las mercancías, salvo los casos en que la ley de la materia establezca otra base gravable."
+    },
+    {
+      "page": 46,
+      "locator": "párrafo segundo",
+      "text": "El valor en aduana de las mercancías será el valor de transacción de las mismas, salvo lo dispuesto en el artículo 71 de esta Ley."
+    },
+    {
+      "page": 46,
+      "locator": "párrafo tercero",
+      "text": "Se entiende por valor de transacción de las mercancías a importar, el precio pagado por las mismas, siempre que concurran todas las circunstancias a que se refiere el artículo 67 de esta Ley, y que éstas se vendan para ser exportadas a territorio nacional por compra efectuada por el importador, precio que se ajustará, en su caso, en los términos de lo dispuesto en el artículo 65 de esta Ley."
+    },
+    {
+      "page": 46,
+      "locator": "párrafo cuarto",
+      "text": "Se entiende por precio pagado el pago total que por las mercancías importadas haya efectuado o vaya a efectuar el importador de manera directa o indirecta al vendedor o en beneficio de éste."
+    }
+  ],
+  "65": [
+    {
+      "page": 46,
+      "locator": "fracción I, encabezado",
+      "text": "Los elementos que a continuación se mencionan, en la medida en que corran a cargo del importador y no estén incluidos en el precio pagado por las mercancías:"
+    },
+    {
+      "page": 46,
+      "locator": "fracción I, inciso d)",
+      "text": "Los gastos de transporte, seguros y gastos conexos tales como manejo, carga y descarga en que se incurra con motivo del transporte de las mercancías hasta que se den los supuestos a que se refiere la fracción I del artículo 56 de esta Ley."
+    },
+    {
+      "page": 47,
+      "locator": "fracción III",
+      "text": "Las regalías y derechos de licencia relacionados con las mercancías objeto de valoración que el importador tenga que pagar directa o indirectamente como condición de venta de dichas mercancías, en la medida en que dichas regalías y derechos no estén incluidos en el precio pagado."
+    },
+    {
+      "page": 47,
+      "locator": "párrafo final",
+      "text": "Para la determinación del valor de transacción de las mercancías, el precio pagado únicamente se incrementará de conformidad con lo dispuesto en este artículo, sobre la base de datos objetivos y cuantificables."
+    }
+  ],
+  "66": [
+    {
+      "page": 47,
+      "locator": "encabezado",
+      "text": "El valor de transacción de las mercancías importadas no comprenderá los siguientes conceptos, siempre que se desglosen o especifiquen en forma separada del precio pagado:"
+    },
+    {
+      "page": 47,
+      "locator": "fracción I",
+      "text": "Los gastos que por cuenta propia realice el importador, aun cuando se pueda estimar que benefician al vendedor, salvo aquellos respecto de los cuales deba efectuarse un ajuste conforme a lo dispuesto por el artículo 65 de esta Ley."
+    },
+    {
+      "page": 47,
+      "locator": "fracción II, encabezado",
+      "text": "Los siguientes gastos, siempre que se distingan del precio pagado por las mercancías importadas:"
+    },
+    {
+      "page": 47,
+      "locator": "fracción II, inciso a)",
+      "text": "Los gastos de construcción, instalación, armado, montaje, mantenimiento o asistencia técnica realizados después de la importación en relación con las mercancías importadas."
+    },
+    {
+      "page": 47,
+      "locator": "fracción II, inciso b)",
+      "text": "Los gastos de transporte, seguros y gastos conexos tales como manejo, carga y descarga en que se incurra con motivo del transporte de las mercancías, que se realicen con posterioridad a que se den los supuestos a que se refiere la fracción I del artículo 56 de esta Ley."
+    },
+    {
+      "page": 47,
+      "locator": "fracción II, inciso c)",
+      "text": "Las contribuciones y las cuotas compensatorias aplicables en territorio nacional, como consecuencia de la importación o enajenación de las mercancías."
+    },
+    {
+      "page": 47,
+      "locator": "fracción III",
+      "text": "Los pagos del importador al vendedor por dividendos y aquellos otros conceptos que no guarden relación directa con las mercancías importadas."
+    },
+    {
+      "page": 47,
+      "locator": "párrafo final",
+      "text": "Para efectos de lo señalado en este artículo, se considera que se distinguen del precio pagado las cantidades que se mencionan, se detallan o especifican separadamente del precio pagado en el comprobante fiscal digital o en el documento equivalente."
+    }
+  ],
+  "67": [
+    {
+      "page": 48,
+      "locator": "encabezado",
+      "text": "Para los efectos de lo dispuesto por el artículo 64 de esta Ley, se considerará como valor en aduana el de transacción, siempre que concurran las siguientes circunstancias:"
+    },
+    {
+      "page": 48,
+      "locator": "fracción I completa",
+      "text": "Que no existan restricciones a la enajenación o utilización de las mercancías por el importador, con excepción de las siguientes: a) Las que impongan o exijan las disposiciones legales vigentes en territorio nacional. b) Las que limiten el territorio geográfico en donde puedan venderse posteriormente las mercancías. c) Las que no afecten el valor de las mercancías."
+    },
+    {
+      "page": 48,
+      "locator": "fracción II",
+      "text": "Que la venta para la exportación con destino al territorio nacional o el precio de las mercancías no dependan de alguna condición o contraprestación cuyo valor no pueda determinarse con relación a las mercancías a valorar."
+    },
+    {
+      "page": 48,
+      "locator": "fracción III",
+      "text": "Que no revierta directa ni indirectamente al vendedor parte alguna del producto de la enajenación posterior o de cualquier cesión o utilización ulterior de las mercancías efectuada por el importador, salvo en el monto en que se haya realizado el ajuste señalado en la fracción IV del artículo 65 de esta Ley."
+    },
+    {
+      "page": 48,
+      "locator": "fracción IV",
+      "text": "Que no exista vinculación entre el importador y el vendedor, o que en caso de que exista, la misma no haya influido en el valor de transacción."
+    },
+    {
+      "page": 48,
+      "locator": "párrafo final",
+      "text": "En caso de que no se reúna alguna de las circunstancias enunciadas en las fracciones anteriores, para determinar la base gravable del impuesto general de importación, deberá estarse a lo previsto en el artículo 71 de esta Ley."
+    }
+  ],
+  "97": [
+    {
+      "page": 63,
+      "locator": "párrafo primero",
+      "text": "Realizada la importación definitiva de las mercancías, se podrá retornar al extranjero sin el pago del impuesto general de exportación, dentro del plazo máximo de tres meses contados a partir del día siguiente a aquél en que se hubiera realizado el despacho para su importación definitiva, o de seis meses en el caso de maquinaria y equipo, siempre que se compruebe a las autoridades aduaneras que resultaron defectuosas o de especificaciones distintas a las convenidas."
+    },
+    {
+      "page": 63,
+      "locator": "párrafo segundo",
+      "text": "El retorno tendrá por objeto la sustitución de las mercancías por otras de la misma clase, que subsanen las situaciones mencionadas."
+    },
+    {
+      "page": 63,
+      "locator": "párrafo tercero",
+      "text": "Las mercancías sustitutas deberán llegar al país en un plazo de seis meses contados desde el retorno de las sustituidas y sólo pagarán las diferencias cuando causen un impuesto general de importación mayor que el de las retornadas. Si llegan después de los plazos autorizados o se comprueba que no son equivalentes a aquéllas, causarán el impuesto general de importación íntegro y se impondrán las sanciones establecidas por esta Ley."
+    },
+    {
+      "page": 63,
+      "locator": "párrafo cuarto",
+      "text": "Se podrá autorizar el retorno de las mercancías importadas en casos excepcionalmente similares a los previstos o la prórroga de los plazos que esta disposición establece, cuando existan causas debidamente justificadas."
+    }
+  ],
+  "115": [
+    {
+      "page": 78,
+      "locator": "párrafo único",
+      "text": "Se entiende por régimen de exportación temporal para retornar al país en el mismo estado, la salida de las mercancías nacionales o nacionalizadas para permanecer en el extranjero por tiempo limitado y con una finalidad específica, siempre que retornen del extranjero sin modificación alguna."
+    }
+  ],
+  "117": [
+    {
+      "page": 79,
+      "locator": "párrafo primero",
+      "text": "Se autoriza la salida del territorio nacional de mercancías para someterse a un proceso de transformación, elaboración o reparación hasta por dos años. Este plazo podrá ampliarse hasta por un lapso igual, mediante rectificación al pedimento que presente el exportador, el agente aduanal o la agencia aduanal, cuando el despacho se haga por su conducto o, previa autorización, cuando se requiera de un plazo mayor, de conformidad con los requisitos que establezca el Reglamento."
+    },
+    {
+      "page": 79,
+      "locator": "párrafo segundo",
+      "text": "Al retorno de las mercancías se pagará el impuesto general de importación que correspondan al valor de las materias primas o mercancías extranjeras incorporadas, así como el precio de los servicios prestados en el extranjero para su transformación, elaboración o reparación, de conformidad con la clasificación arancelaria de la mercancía retornada.",
+      "endPage": 80
+    }
+  ],
+  "68": [
+    {
+      "page": 48,
+      "locator": "encabezado y fracción I",
+      "text": "Se considera que existe vinculación entre personas para los efectos de esta Ley, en los siguientes casos: I. Si una de ellas ocupa cargos de dirección o responsabilidad en una empresa de la otra."
+    },
+    {
+      "page": 48,
+      "locator": "fracción II",
+      "text": "Si están legalmente reconocidas como asociadas en negocios."
+    },
+    {
+      "page": 48,
+      "locator": "fracción III",
+      "text": "Si tienen una relación de patrón y trabajador."
+    },
+    {
+      "page": 48,
+      "locator": "fracción IV",
+      "text": "Si una persona tiene directa o indirectamente la propiedad, el control o la posesión del 5% o más de las acciones, partes sociales, aportaciones o títulos en circulación y con derecho a voto en ambas."
+    },
+    {
+      "page": 48,
+      "locator": "fracción V",
+      "text": "Si una de ellas controla directa o indirectamente a la otra."
+    },
+    {
+      "page": 48,
+      "locator": "fracción VI",
+      "text": "Si ambas personas están controladas directa o indirectamente por una tercera persona."
+    },
+    {
+      "page": 48,
+      "locator": "fracción VII",
+      "text": "Si juntas controlan directa o indirectamente a una tercera persona."
+    },
+    {
+      "page": 48,
+      "locator": "fracción VIII",
+      "text": "Si son de la misma familia."
+    }
+  ],
+  "69": [
+    {
+      "page": 48,
+      "locator": "párrafo primero",
+      "text": "En una venta entre personas vinculadas, se examinarán las circunstancias de la venta y se aceptará el valor de transacción cuando la vinculación no haya influido en el precio."
+    },
+    {
+      "page": 49,
+      "locator": "párrafo segundo, encabezado",
+      "text": "Para los efectos de este artículo, se considerará que la vinculación no ha influido en el precio, cuando se demuestre que:"
+    },
+    {
+      "page": 49,
+      "locator": "fracción I",
+      "text": "El precio se ajustó conforme a las prácticas normales de fijación de precios seguidas por la rama de producción de que se trate o con la manera en que el vendedor ajusta los precios de venta a compradores no vinculados con él."
+    },
+    {
+      "page": 49,
+      "locator": "fracción II",
+      "text": "Con el precio se alcanza a recuperar todos los costos y se logra un beneficio congruente con los beneficios globales obtenidos por la empresa en un periodo representativo en las ventas de mercancías de la misma especie o clase."
+    }
+  ],
+  "70": [
+    {
+      "page": 49,
+      "locator": "encabezado",
+      "text": "En una venta entre personas vinculadas se aceptará el valor de transacción cuando el importador demuestre que dicho valor se aproxima mucho a alguno de los valores criterio de los que a continuación se señalan, vigentes en el mismo momento o en un momento aproximado y se haya manifestado en la declaración a que se refiere el artículo 81 de esta Ley, que existe vinculación con el vendedor de las mercancías y que ésta no influyó en su precio:"
+    },
+    {
+      "page": 49,
+      "locator": "fracción I",
+      "text": "El valor de transacción en las ventas de mercancías idénticas o similares efectuadas a importadores no vinculados con el vendedor, para ser exportadas con destino a territorio nacional."
+    },
+    {
+      "page": 49,
+      "locator": "fracción II",
+      "text": "El valor en aduana de mercancías idénticas o similares, determinado en los términos del artículo 74 de esta Ley."
+    },
+    {
+      "page": 49,
+      "locator": "fracción III",
+      "text": "El valor en aduana de mercancías idénticas o similares, determinado conforme a lo dispuesto en el artículo 77 de esta Ley."
+    },
+    {
+      "page": 49,
+      "locator": "párrafo segundo",
+      "text": "En la aplicación de los criterios anteriores, deberán tenerse en cuenta las diferencias demostradas de nivel comercial y de cantidad, los elementos enumerados en el artículo 65 de esta Ley y los costos que soporte el vendedor en las ventas a importadores no vinculados con él, y que no soporte en las ventas a importadores con los que tiene vinculación."
+    },
+    {
+      "page": 49,
+      "locator": "párrafo final",
+      "text": "La Secretaría establecerá mediante reglas, los criterios conforme a los cuales se determinará que un valor se aproxima mucho a otro."
+    }
+  ]
+}

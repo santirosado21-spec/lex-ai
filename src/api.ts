@@ -7,15 +7,22 @@ export interface Feedback { id: string; answerId: string; matterId: string; rati
 export interface Proposal { history?: {event:string;at:string}[]; matterId?: string; id: string; feedbackId: string; status: string; text?: string; content?: string; candidate?: string; version?: number; evaluation?: Record<string, unknown>; createdAt?: string }
 export interface Skill { id: string; name: string; description: string; version?: string; supportedJurisdictions?: string[]; jurisdictions?: string[] }
 export interface ReplyDraftSummary {id:string;replyId:string;matterId:string;version:number;current:{title:string;text:string}}
-export interface AppState { workspace: null | { id: string; name: string; practiceAreas: string[] }; matters: Matter[]; documents: DocumentRecord[]; answers: Answer[]; chatTurns: Answer[]; drafts?: ReplyDraftSummary[]; feedback: Feedback[]; proposals: Proposal[]; tasks: MatterTask[]; skills: Skill[]; sources: Source[] }
+export interface ReasoningStatus { available:boolean;code:string;message:string }
+export interface AppState { reasoning?:ReasoningStatus; workspace: null | { id: string; name: string; practiceAreas: string[] }; matters: Matter[]; documents: DocumentRecord[]; answers: Answer[]; chatTurns: Answer[]; drafts?: ReplyDraftSummary[]; feedback: Feedback[]; proposals: Proposal[]; tasks: MatterTask[]; skills: Skill[]; sources: Source[] }
 export interface EngineStatus { state?: string; status?: string; model?: string; message?: string; error?: string; progress?: number | string; supported?: boolean; ready?: boolean; hardware?: { platform?: string; arch?: string; memoryGB?: number; totalMemoryGB?: number }; [key: string]: unknown }
 export const emptyState: AppState = { workspace: null, matters: [], documents: [], answers: [], chatTurns: [], feedback: [], proposals: [], tasks: [], skills: [], sources: [] };
 let connection: Promise<{ url: string; token: string }> | null = null;
+let nativeEpoch=0;
+function nativePreview(){return '__TAURI_INTERNALS__' in window&&window.location.hash==='#pilot=intake&native=preview';}
+export function resetNativePilotConnection(value?:{url:string;token:string}){
+ if(!nativePreview())throw new Error('Vista nativa no disponible.');
+ nativeEpoch++;connection=value?Promise.resolve(value):null;
+}
 async function getConnection() {
   if (!connection) connection = (async () => {
     if ('__TAURI_INTERNALS__' in window) {
       const { invoke } = await import('@tauri-apps/api/core');
-      return invoke<{url: string; token: string}>('connection');
+      return invoke<{url: string; token: string}>(nativePreview()?'native_connection':'connection');
     }
     const hash = window.location.hash.slice(1);
     const token = new URLSearchParams(hash).get('token') || (hash && !hash.includes('=') ? hash : '');
@@ -23,18 +30,41 @@ async function getConnection() {
   })();
   return connection;
 }
+// The capture is public source HTML, never a token-bearing URL. Keep this
+// resolver narrow: status cannot turn an arbitrary path into an outbound link.
+export async function dofReviewCaptureUrl(sourcePath: string): Promise<string> {
+  if (sourcePath !== '/dev/dof-review/source') throw new Error('Ruta de captura no permitida.');
+  const { url } = await getConnection();
+  const base = new URL(url || window.location.origin);
+  if (base.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(base.hostname) ||
+      base.username || base.password || base.pathname !== '/' || base.search || base.hash) {
+    throw new Error('Origen de captura local no permitido.');
+  }
+  return new URL(sourcePath, base).href;
+}
+// Desktop opens a fixed native destination. Browser keeps the narrow same-origin URL resolver.
+export function isDesktopCapture() { return '__TAURI_INTERNALS__' in window; }
+export async function openDofReviewCapture(): Promise<void> {
+  if (!isDesktopCapture()) throw new Error('El visor nativo no está disponible.');
+  const { invoke } = await import('@tauri-apps/api/core');
+  await invoke('open_review_capture');
+}
 async function request(path: string, body: unknown, signal?: AbortSignal) {
+  const epoch=nativeEpoch;
   const { url, token } = await getConnection();
+  if(epoch!==nativeEpoch)throw new Error('La sesión local cambió.');
   if (!token) throw new Error('No se recibió la clave de esta sesión. Abre Rejon.AI desde su lanzador local.');
   const response = await fetch(`${url}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body), signal });
+  if(epoch!==nativeEpoch)throw new Error('La sesión local cambió.');
   if (!response.ok) {
     const error = await response.json().catch(() => ({})) as { error?: string; message?: string };
     throw new Error(error.error || error.message || `El servicio local respondió con el código ${response.status}.`);
   }
   return response;
 }
-export async function api<T = unknown>(action: string, payload: unknown = {}): Promise<T> {
-  try { return await (await request('/api', { action, payload })).json() as T; }
+export async function api<T = unknown>(action: string, payload: unknown = {}, signal?: AbortSignal): Promise<T> {
+  const epoch=nativeEpoch;
+  try { const value=await (await request('/api', { action, payload }, signal)).json() as T;if(epoch!==nativeEpoch)throw new Error('La sesión local cambió.');return value; }
   catch (error) {
     // Keep runtime diagnostics out of product UI, including errors thrown during setup.
     if (action.startsWith('engine.')) throw new Error('No se pudo completar la operación de Rejon.AI. Actualiza el estado y vuelve a intentarlo.');
@@ -80,6 +110,17 @@ export function downloadFile(file: {name: string; base64: string; mime: string})
   const bytes = Uint8Array.from(atob(file.base64), char => char.charCodeAt(0));
   const url = URL.createObjectURL(new Blob([bytes], {type: file.mime}));
   const link = document.createElement('a'); link.href = url; link.download = file.name; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function textFileName(name: string) {
+  const base = name.replace(/\.[^./\\]{1,8}$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().normalize('NFD').replace(/\p{M}+/gu, '').replace(/[^\x20-\x7e]+/g, '_').slice(0, 120) || 'documento';
+  // ASCII only: a non-ASCII download name was dropped by headless Chrome (saved as "download").
+  return `${base} (texto extraido).txt`;
+}
+export function downloadText(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'}));
+  const link = document.createElement('a'); link.href = url; link.download = textFileName(name); link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 

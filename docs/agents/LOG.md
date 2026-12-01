@@ -296,6 +296,148 @@ El dueño indicó que la fila de API Platform termina en OAwA. Una comparación 
 
 El dueño entregó la clave completa mediante TXT temporal fuera del repo. GET de gpt-6-luna HTTP200 y una generación sintética store:false completada: 40 tokens entrada, 6 salida, 2056 ms, costo estimado USD0,000007; cargo y saldo no auditados. La importación de 164 caracteres por stdin a security -w se truncó a 128 en esta máquina. La clave completa quedó verificada en Keychain, el TXT y el ítem duplicado se eliminaron, y --auth pasó. Pendiente lote S2b público/sintético y verificación de facturación.
 
-## 2026-11-11 — ChatGPT (Pedro) — Propuesta SQLCipher Windows/Linux, sin ejecución
+## 2026-11-19 10:44 — codex — Piloto privado de comercio exterior probado
 
-Pedro reservó el frente documental en el tablero y rama `pedro/sqlcipher-portability-proposal-20261111`. Se redactó `docs/architecture/sqlcipher-windows-linux-provider-proposal-2026-11-11.md` con tres alternativas, riesgos de cadena de suministro, OpenSSL/licencias BSD/Apache y criterios de CI/ACL/reapertura/canarios. Fuentes oficiales Zetetic y rusqlite consultadas. **Cero pruebas** y cero cambios al proveedor/Keychain/código; propuesta requiere revisión y elección de Santi antes de implementar. No se declara portabilidad validada.
+Prueba en macOS con factura ficticia, Ollama y una llamada a OpenAI: 847 tokens de entrada y 101 de salida. Sin los cuatro literales originales en el cuerpo saliente. Se restituyeron los tres campos del expediente y se abrieron Word, Excel y PowerPoint en LibreOffice. Índice local de 303 instrumentos y 35.452 artículos. Cinco PDF nuevos quedan en cuarentena. Faltan recepción por los socios, validación jurídica, almacenamiento cifrado y cobertura de texto libre.
+
+## 2026-11-19 11:02 — codex — Investigación federal con pasaje verificable en el piloto privado
+
+Rejon r2. El abogado busca en local y elige un pasaje. El servidor sólo deriva el texto público de la copia con huella comprobada. Se guardan pasaje y edición con cada nota. Dos pruebas con la API en LCE 23: 362/108 y 396/53 tokens; la primera devolvió cita y la pregunta no superó el filtro, la segunda devolvió cita y pregunta. Tres archivos Office se abrieron con LibreOffice y conservaron cliente y materia. 116 pruebas dirigidas pasan. Falta validar la protección de texto libre y la calidad jurídica en expedientes nuevos.
+
+## 2026-11-19 11:04 — codex — Revisión local de seudonimización y restitución de documentos nuevos
+
+Piloto r3 con mapa temporal; la API recibe sólo variantes aprobadas o un pasaje de la edición pública verificada. El modelo Ollama real y las reglas sobre tres documentos ficticios: 6/6 identificadores anotados protegidos, 1/6 expresiones operativas intactas, 3/3 restituciones exactas del texto. Navegador a 390 px: se ocultó el correo, se recuperó el texto y no hubo solicitudes externas. 117 pruebas dirigidas aprobadas. Son ejemplos de desarrollo; siguen pendientes privacidad y utilidad sobre expedientes inéditos de aceptación.
+
+## 2026-11-19 11:11 — codex — Cifrado local del expediente y cuentas temporales en r4
+
+151 pruebas dirigidas. Dos aperturas reales del lanzador del ZIP en terminal macOS, con proveedor y claves de prueba: alternancia principal/Lorenzo, recibos independientes y tres exportaciones con nombre restituido tras reabrir. Se comprobó que el pegado inmediato de la frase y las claves no hizo eco en el ensayo. Los registros de un caso nuevo quedaron cifrados y la migración conservó la copia previa. Pendientes confidencialidad de extremo a extremo en expedientes no vistos, utilidad jurídica, plataformas externas y cuenta real de Lorenzo.
+
+## 2026-11-19 11:54 — codex — Prueba de Rejon.AI con restitución documental y adquisición local de la LIGIE
+
+Edición r5. Un expediente ficticio de cupos recibió una cita del artículo 23 y el marcador del proveedor mediante una llamada real. LibreOffice abrió las tres exportaciones y conservó el proveedor. 157 pruebas dirigidas aprobadas. Ollama cubrió 19/19 apariciones en nueve documentos y 24/24 domicilios de desarrollo. Sólo 5/25 controles aduaneros quedaron enteros. Localizador separado de la LIGIE: 9020 apariciones de 8183 códigos, sin validación de cuotas o vigencia.
+
+## 2026-11-19 12:01 — codex — Rejon r6 sugiere lecturas sobre siete temas y coteja dos fuentes por nota
+
+Un DOCX ficticio importado con Ollama activó una revisión de clasificación. Un envío real de 768 tokens de entrada y 87 de salida produjo dos claves verificadas. El lote fue incorporado y editado en local. Los tres formatos Office renderizaron el lote y ambas referencias. 161 pruebas dirigidas aprobadas. Se probaron cuatro anchos de navegador. Ocho muestras de referencias de transporte dieron 11/11 identificadores cubiertos y 11/14 expresiones útiles intactas con ambas versiones del detector.
+
+## 2026-11-19 12:11 — codex — Rejon r7 integra valoración, pedimento y dos controles editables con documentos locales
+
+Trece pasajes de cuatro artículos cotejados en cuatro páginas reproducidas con Poppler, PDF.js y revisión visual. Una consulta de OpenAI sobre una operación ficticia devolvió dos fragmentos verificables. Importe, póliza y pedimento ausentes del sobre. Excel local antes de generación, exportaciones editables en tres formatos, 164 pruebas dirigidas. El paquete descomprimido abrió las dos tareas en macOS. Sin validación profesional, segunda clave real o equipos de socios.
+
+## 2026-11-19 18:08 — codex — Rejon r8 incorpora respaldo por cuenta y consumo visible en el expediente
+
+98 pruebas dirigidas y compilación aprobadas. Chromium a cuatro anchos completó una respuesta simulada tras negativa por cuota y mostró el siguiente corte sin repetir la consulta. Dos extracciones independientes del ZIP probaron alternancia y respaldo desde el lanzador con claves temporales ficticias, reinicio con recibos persistentes y exportación a los tres formatos. Cero llamadas facturables en este corte. El ZIP privado termina en r8. Sin validación con la cuenta real de Lorenzo, documentos reales o equipos de los socios.
+
+## 2026-11-19 18:49 — codex — Rejon r9 prueba dos lecturas locales, correcciones y exportación desde el paquete
+
+Medición de desarrollo con Ollama real en 38 narraciones: 43/43 identificadores anotados cubiertos, 49/66 expresiones útiles intactas y 38/38 restituciones exactas. En seis documentos redactados después del ajuste: 5/5 identificadores y 8/10 expresiones útiles. La serie de 49 direcciones conservó 24/24 y 9/25 negativos totalmente intactos. 105 contratos dirigidos aprobados. Chromium y el lanzador sobre el ZIP comprobaron corrección, deshacer, reapertura, Word, Excel y PowerPoint. Consultas de nube simuladas en este corte. Sin aceptación general para clientes o equipos de los socios.
+
+## 2026-11-19 19:00 — codex — Rejon r10 contrasta flete, regalías y acuses con fuentes y tres salidas Office
+
+Dos solicitudes reales de flete y regalías con documentos ficticios, 1179 tokens reportados en total. Se compararon solicitudes idénticas para hechos opuestos. Acuse simulado. LibreOffice abrió nueve exportaciones. Pasaron 109 pruebas dirigidas y dos pruebas de ZIP sintético del Semanario. Paquete r10 probado en macOS con reapertura, respaldo simulado y reproducción de regalías. Pendientes expediente real, cuenta real de Lorenzo, Windows, descarga oficial original y evaluación jurídica.
+
+## 2026-11-19 19:08 — codex — Rejon r11 prueba redacción en dos turnos y restitución en nueve archivos Office
+
+Dos seguimientos de valoración y dos turnos del ejercicio de origen generados con OpenAI. Cuatro solicitudes reales, 1783 tokens reportados. 98 pruebas dirigidas, nueve archivos abiertos en LibreOffice, navegador a cuatro anchos y prueba del ZIP en macOS. Carta y lista se conservan por separado. La segunda cuenta real, Windows, expedientes inéditos y conversación libre siguen pendientes.
+
+## 2026-11-19 19:18 — codex — Rejon r12 integra la tarifa local, sus páginas, fichas y comparativo en Excel
+
+894 páginas, 8183 códigos distintos y 11709 pares de código y página. Dos extractores coincidieron en 8112 renglones y 121 uniones entre páginas. 3371 descripciones admiten seguimiento. Una solicitud real con OpenAI usó 312 tokens. El ZIP arrancó en macOS, 101 pruebas dirigidas pasaron y LibreOffice abrió siete exportaciones. Se descargó para investigación el XLSX NICO de abril de 2024 de SNICE; cotejar vigencia antes de integrarlo.
+
+## 2026-11-19 19:24 — codex — Rejon r13 coteja y exporta la edición NICO de abril de 2024
+
+La reconstrucción de las claves de tres acuerdos coincide con las 11507 combinaciones de 8134 fracciones del SNICE de abril de 2024. Índice reproducido idéntico. Se verificaron 103 pruebas dirigidas, búsqueda en cuatro anchos, apertura de fuente local, guardado de opciones distintas, reapertura cifrada y cuatro descargas desde el navegador del ZIP. LibreOffice abrió los cuatro archivos. El lanzador se probó dos veces en este Mac con respaldo simulado. El catálogo histórico no resuelve vigencia por operación. Quedan la aceptación jurídica y los equipos de los socios.
+
+## 2026-11-19 19:37 — codex — Rejon r14.2 admite preguntas propias con búsqueda y restitución locales
+
+Pregunta sintética libre procesada por Ollama y sustitución local, consulta pública mostrada y enviada a OpenAI, 290 tokens de entrada y 63 de salida. Se restituyeron pregunta, cliente y asunto tras reabrir. En r14.2 se repitió desde el ZIP la respuesta capturada comprobando la huella del mensaje, cuatro anchos y tres exportaciones. En ocho casos de desarrollo siete fuentes esperadas quedaron primeras; un artículo inexistente produjo abstención. Ninguna de diez cadenas anotadas quedó visible. Suite completa de JS con Antiword local: 1429 aprobadas, cero fallos, diez omitidas. Siguen pendientes evaluación inédita, aptitud general de privacidad, revisión de abogado y equipos de los socios.
+
+## 2026-11-19 19:47 — codex — Rejon r15 coteja dos documentos de comercio exterior y restituye sus referencias
+
+Verificado en este Mac con Ollama, una factura TXT y un contrato Word ficticios. Cotejo con línea por documento, Excel antes de la consulta, solicitud pública idéntica a la anteriormente enviada, restitución en Word, Excel y PowerPoint, cuatro conversiones en LibreOffice y cotejo de folios. Recuperación de adjuntos desde copia cifrada. Paquete local r15 de 115793828 bytes probado descomprimido; lanzador interactivo abierto dos veces con cuentas simuladas. Suite JS: 1431 aprobadas, 10 omitidas, cero fallos. No se hizo un envío real nuevo. Pendientes: cuenta real de Lorenzo, evaluación jurídica independiente, protección de texto libre y equipos físicos de los socios.
+
+## 2026-11-19 20:18 — codex — Tres turnos de investigación de flete con OpenAI y restitución local en Rejon r16
+
+Se verificaron tres envíos reales con los dos hechos ficticios seleccionados, sin nombres, folios o anotaciones privadas en el mensaje. Una nota, una solicitud y un control conservaron sus fundamentos. Cinco salidas se abrieron en LibreOffice y se verificaron los folios correspondientes en el PDF. El ZIP de 115799577 bytes se probó descomprimido en este Mac, con reproducción exacta de los tres mensajes y respaldo simulado en el lanzador. Suite JS: 1433 aprobadas, 10 omitidas, cero fallos. Falta validación independiente de la privacidad en texto libre, de la pertinencia jurídica, de la cuenta real de Lorenzo y de los equipos de los socios.
+
+## 2026-11-19 20:34 — codex — Rejon r17 recupera un folio en la lectura de OpenAI y en tres formatos Office
+
+Una solicitud sobre textos ficticios, 563 tokens, dos líneas con el mismo alias y un tercer soporte reservado al equipo. LibreOffice abrió los tres formatos y se cotejó el contenido exportado. Las 38 narraciones históricas restituyeron los originales, cubrieron 43 de 43 identificadores y conservaron 50 de 66 expresiones. Suite con concurrencia de tres, 1438 aprobadas y 10 omitidas. La clave de Lorenzo y los equipos de los socios quedan por probar.
+
+## 2026-11-19 20:36 — codex — Inventario del SAT para el Anexo 22 de comercio exterior
+
+Extracción reproducida desde el HTML del SAT de 19 de noviembre de 2026. Ocho enlaces, tres PDF capturados y cotejo del índice del DOF. Se separaron publicaciones, compilaciones y anticipadas. La vigencia por operación queda pendiente.
+
+## 2026-11-19 20:51 — codex — Rejon r18 coteja las claves del pedimento y conserva el periodo correcto en Office
+
+Dos consultas reales con material público y un asunto ficticio, 1249 tokens en total. En el recorrido corregido se restituyeron el 21 de mayo de 2026, la fracción, el NICO y el régimen sólo en el equipo. El ZIP repitió el mismo mensaje y abrió los tres formatos en LibreOffice. El lanzador abrió dos veces y el respaldo se probó con credenciales simuladas. No se midió en los equipos de los socios.
+
+## 2026-11-19 21:02 — codex — Rejon r19 conserva la fuente elegida del despacho en los tres formatos
+
+Probados la pregunta y dos originales ficticios en Chromium, el ZIP extraído y el lanzador de macOS con cuentas simuladas. Ambas solicitudes coincidieron byte por byte con la llamada pública anterior. Se imprimieron en LibreOffice los seis archivos en cada instalación. Suite de JavaScript: 1445 aprobadas, diez omitidas, cero fallos. Faltan validación profesional, segundo acceso real y equipos físicos de los socios.
+
+## 2026-11-19 21:02 — codex — Captura oficial de tres etapas de una investigación antidumping
+
+AD_29-24: tres fichas de publicación y tres textos del SIDOF verificados en investigación. La preliminar fija cuatro meses y la final entra en vigor el 05/09/2026. Falta cotejo con edición digitalizada, actos intermedios y posteriores, prueba con operaciones y revisión profesional. Sin conexión al generador del piloto.
+
+## 2026-11-19 21:12 — codex — Rejon r20 incorpora las tres etapas del expediente antidumping a consulta, cotejo y Office
+
+Se cruzaron once pasajes de los tres PDF del DOF con el HTML. El ZIP reabrió tres notas y exportó seis archivos. En el asunto ficticio se restituyeron folio, líneas técnicas y fecha; se contrastaron tres mensajes con transporte simulado. LibreOffice verificó el texto impreso en seis archivos. Lanzador macOS con cuentas simuladas y regresión del pedimento aprobados. Suite JS: 1,448 aprobadas, 10 omitidas. Sin cargo nuevo, dictamen humano ni comprobación de actos intermedios.
+
+## 2026-11-19 21:13 — codex — Seis documentos nuevos miden protección y pérdida de contexto en r20
+
+Tres pares de defensa comercial, pigmentos y origen; muestra anotada antes de ejecutar. Seis de seis originales restituidos, seis de seis apariciones de folios, cinco de seis indicios contextuales y cuatro de diez expresiones útiles conservadas. La revisión conjunta no mejoró el resultado de estos casos. Cero líneas literales elegibles para la nube. El indicio residual apunta a una mina distintiva. Es material de desarrollo; sigue pendiente la aceptación.
+
+## 2026-11-19 22:41 — codex — Piloto r21 de Rejon y seguimiento oficial SNICE
+
+Probados en este Mac el ZIP, la cancelación y lectura de un informe ficticio de 11726 caracteres, tres solicitudes simuladas, seis archivos abiertos en LibreOffice y tres reaperturas. Suite de 1451 aprobadas y diez omitidas. Reserva de seis documentos con 6 de 6 identificadores, 5 de 6 indicios y 7 de 8 expresiones jurídicas. Histórico SNICE con 843 filas fechadas y 814 con código DOF. Pendientes el diálogo general, la cuenta real de Lorenzo, la aceptación jurídica y los equipos de los socios.
+
+## 2026-11-19 22:49 — codex — Dos fundamentos y una conversación libre de valoración probados en Rejon
+
+Dos respuestas reales con 1014 tokens de entrada y 300 de salida. Se probó la repetición en el ZIP, seis exportaciones con LibreOffice, dos reaperturas y el lanzador con respaldo simulado. Suite JS de 1452 aprobadas y diez omitidas. En un diálogo ficticio local quedaron expuestos tres indicios indirectos y se perdieron dos frases útiles. Sin clientes reales ni validación jurídica independiente.
+
+## 2026-11-19 22:58 — codex — Rejon r23 vincula preguntas a folios y mide privacidad en cuatro diálogos
+
+Probado el ZIP con la reproducción de una respuesta real a la pregunta con referencias sustituidas, tres exportaciones abiertas en LibreOffice, reapertura, dos fuentes y lanzador con respaldo simulado. La primera lectura real se rechazó por una referencia a H1 y una pregunta subsidiaria mal formada. En la reserva de retorno los ocho identificadores quedaron cubiertos, un indicio de dos y dos de seis frases útiles. Suite 1457 aprobadas y diez omitidas. Pendientes equipos de los socios, segunda cuenta real, revisión jurídica y diálogo general protegido.
+
+## 2026-11-19 23:05 — codex — Rejon r24 recupera reparación y sustitución en la consulta ordinaria
+
+Cotejados con Poppler y PDF.js 277 encabezados y 20 pasajes. Una primera llamada real dejó la nota sin cita validada. Tras ajustar el contexto, dos llamadas reales completaron la nota y la lista. El ZIP privado reprodujo ambas respuestas, reabrió ambos borradores y exportó seis archivos Office verificados en LibreOffice. La suite pasó 1458 pruebas y omitió diez. El lanzador pasó con dos claves simuladas. Pendientes los equipos de los socios, su revisión jurídica y la privacidad de expedientes libres.
+
+## 2026-11-19 23:14 — codex — Rejon r25 protege términos de la pregunta y conserva referencias anidadas
+
+Se restituyeron los cuatro textos de cada diálogo. La reserva inédita de inspección cubrió siete de siete menciones directas, uno de dos indicios y conservó cuatro de seis expresiones técnicas. El ZIP reabrió dos borradores, reprodujo dos respuestas anteriores y exportó seis archivos verificados con LibreOffice. La suite registró 1460 aprobadas y diez omitidas. Faltan la consulta contextual entre documentos, el uso con clientes reales y la prueba en los equipos de los socios.
+
+## 2026-11-19 23:25 — codex — Rejon r26.1 enlaza la pregunta con soportes del expediente e incorpora el Reglamento aduanero
+
+Piloto privado reproducido desde el ZIP en Chromium en este Mac. Se abrieron las líneas originales y sus sustituciones, se comparó la vista previa con el mensaje y se reabrieron dos borradores. Dos respuestas reales con datos públicos, 745 tokens de entrada y 191 de salida. Seis exportaciones del ZIP verificadas con LibreOffice. Reglamento con 282 encabezados y dos pasajes cotejados por dos lectores. Lanzador con respaldo simulado, 1464 pruebas aprobadas y diez omitidas. Pendientes la prueba en equipos de los socios, la segunda cuenta real y la reducción de identificadores indirectos.
+
+## 2026-11-19 23:41 — codex — Rejon r28.1 incorpora el Reglamento completo y reservas del expediente
+
+PDF oficial idéntico al archivo empaquetado. Dos extractores cotejaron 282 artículos completos, 338 bloques y 56 continuaciones. Dos generaciones reales sobre el 6-A con material público; la segunda citó el inciso de correo. El ZIP reprodujo ambos recorridos, se verificaron nueve archivos Office con LibreOffice y el respaldo por cuota simulado. Suite con 1470 aprobadas y diez omitidas. En la nueva reserva de origen se restituyeron cuatro textos y se cubrieron 6/6 identificadores directos; quedaron visibles 5/5 indicios y se conservaron 2/6 hechos. Faltan validación jurídica humana, privacidad generalizable, cuenta real secundaria y máquinas de socios.
+
+## 2026-11-19 23:52 — codex — Rejon r29: Anexo 5-A y celdas Excel en el expediente
+
+Se integraron los nueve numerales del anexo del capítulo 5 y su PDF oficial. Poppler y PDF.js coincidieron en las nueve extracciones. Una consulta pública real usó 335 tokens de entrada y 100 de salida. Un libro sintético se restituyó byte a byte. Se verificaron dos recorridos desde el ZIP y seis exportaciones en LibreOffice. Suite de 1473 aprobadas y diez omitidas. En otro expediente de empaque el lector local cubrió sólo uno de cuatro indicios. Pendientes la prueba de los socios, la segunda cuenta real, Windows y 8 GB.
+
+## 2026-11-20 00:08 — codex — Piloto privado r30.1 de Rejon para certificaciones de origen
+
+Cinco solicitudes reales con material ficticio o público y la clave principal. En el ZIP del piloto se reabrieron cinco asuntos y se cotejaron quince exportaciones con LibreOffice. Suite con 1477 aprobadas y diez omitidas. Respaldo con dos claves simuladas. En la muestra inédita se cubrieron dos de cuatro indicios y se conservaron tres de siete hechos. Revisión humana y segunda cuenta real pendientes. Detalle en docs/qa/cotejo-productores-r30.md.
+
+## 2026-11-20 00:18 — codex — Anexo 4-B integrado en el piloto privado r31.1
+
+Se comprobaron 1032 ubicaciones y 507 extractos en el tratado publicado. Se reabrieron dos asuntos desde el ZIP y se cotejaron seis salidas Office. Suite de 1480 aprobadas y diez omitidas. En tres textos ficticios de café se protegieron tres apariciones del folio y cero de tres indicios físicos o geográficos. Cuatro de ocho hechos se conservaron. Ver docs/qa/reglas-producto-tmec-r31.md.
+
+## 2026-11-20 00:34 — codex — Rejon r32.1 probado con minutas y edición
+
+El paquete local pasó cuatro recorridos con respuestas grabadas, doce exportaciones abiertas y 1486 pruebas aprobadas. Los 38 documentos históricos se restituyeron. Se cubrieron 35 de 35 identificadores y 31 de 32 indicios. Se conservaron 47 de 50 hechos. Siguen pendientes el ensayo real con Lorenzo y Pedro, Windows y un equipo de 8 GB.
+
+
+## 2026-11-24, corte local DOF + Taller verificado
+
+Base 4ad70b4. Incorporación selectiva del Taller de Pedro (b05069a), sin copiar su App antiguo, y revisión documental DOF opt-in con pin exacto. Regresión de importación JSON lenta corregida. Build/48 pruebas seleccionadas/tres smokes reproducidos por revisión independiente. Suite completa propia en clon Git:1521,1477pass,3fail,41skip. Tres fallos preexistentes ENOENT public-library.sqlite, reproducidos en worktree base; detalles en VERIFIED-CUT-RECONCILIATION.md. No Mac, GLM, corpus activo ni publicación. Rama/commit solo local; main retenido por instrucción original20nov. Captura GET pública sin token, API Bearer; texto limpio solo fixture preparación/tests y fuera del pin runtime.
+
+
+## 2026-11-24, consolidado local Muse/Grok y WAL
+
+Muse motivó aclarar conteo de coincidencias vs9fragmentos y parcialidad MVE, sin inventar vigencia. Grok motivó pruebas sintéticas: WAL con main restaurado bypassaba pin de archivo; corregido rechazando auxiliares y abriendo snapshot privado read-only de bytes verificados. Captura postarranque y coexistencia bibliotecas no fallaron. Retest independiente Linux comunicado13:25:53/53+build+3smokes, antes2/5 después5/5, limpieza/hashes conservados. Ver MUSE-GROK-CONSOLIDATED.md. MacChrome delta pendiente, main retenido, sin activación/GLM.

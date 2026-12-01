@@ -50,14 +50,17 @@ try {
  const exceptions=[];
  page.on('pageerror',error=>exceptions.push(error.message));
  await page.goto(`${app.connection.url}/#token=${app.connection.token}`);
- await expect(page.locator('.app-cover img[src*="lex-cover"]')).toBeVisible();
- await expect.poll(()=>page.locator('.app-cover img[src*="lex-cover"]').evaluate(image=>image.complete&&image.naturalWidth>0)).toBe(true);
+ await expect(page.locator('.app-cover-logo .cover-wordmark')).toBeVisible();
+ assert.equal(await page.locator('.app-cover img[src*="lex-cover"]').count(),0);
+ assert.equal(await page.getByRole('figure',{name:'Portada de Rejon'}).count(),1);
+ const heroColors=await page.evaluate(()=>({bg:getComputedStyle(document.querySelector('.app-cover')).backgroundColor,src:document.querySelector('.cover-wordmark').getAttribute('src')}));
+ assert.equal(heroColors.bg,'rgb(77, 53, 51)');assert.match(heroColors.src,/wordmark/);
  await page.screenshot({path:'artifacts/ui-app-cover.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);
  await page.screenshot({path:'artifacts/ui-app-cover-mobile.png',fullPage:true});
  await page.setViewportSize({width:1440,height:1000});
- report.checks.push('generated app cover loads with accessible text; 390px onboarding has no horizontal overflow');
+ report.checks.push('animated Rejon monogram cover replaces the paper photo, with accessible text; 390px onboarding has no horizontal overflow');
  await page.getByLabel('Nombre del despacho').fill('Despacho sintético UI');
  await page.getByRole('button',{name:'Crear espacio privado',exact:true}).click();
  await page.getByRole('heading',{name:'Asistente',exact:true}).waitFor();
@@ -79,6 +82,13 @@ try {
  await expect(page.locator('.document-reading mark')).toHaveCount(2);
  await page.getByRole('button',{name:'Siguiente coincidencia',exact:true}).click();
  await page.getByRole('button',{name:'Limpiar búsqueda en documento',exact:true}).click();
+ {
+  const [saved]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Guardar texto extraído (.txt)',exact:true}).click()]);
+  assert.equal(saved.suggestedFilename(),'contrato-ui (texto extraido).txt');
+  assert.match(await readFile(await saved.path(),'utf8'),/CONTRATO SINTÉTICO/);
+  await page.getByText(/No es el archivo original ni conserva su formato/).waitFor();
+  await page.screenshot({path:'artifacts/ui-document-viewer.png',fullPage:true});
+ }
 
  await page.getByRole('button',{name:'Cerrar diálogo'}).click();
  report.checks.push('create matter, import and inspect extracted synthetic TXT');

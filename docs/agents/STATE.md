@@ -1,6 +1,6 @@
 # Estado compartido — Rejon.AI
 
-**Última actualización:** 2026-11-11 07:31 por codex: OpenAI API de desarrollo conectada
+**Última actualización:** 2026-11-20 00:34 por codex. Piloto local r32.1 verificado con edición y restitución de minutas.
 
 ## Objetivo y autoridad vigentes
 
@@ -12,7 +12,84 @@ El dueño autorizó push a `main` para colaboración. `main` avanzó por fast-fo
 
 ## Ahora
 
-- **Propuesta SQLCipher Windows/Linux (Pedro):** sólo documento en `pedro/sqlcipher-portability-proposal-20261111`, comparando OpenSSL sistema, vendorizado y licencias comerciales. No compilación, código, prueba de proveedor, instalador ni autorización de gasto. Pendiente revisión/decisión D1–D3 de Santi; el guard CommonCrypto en schema4/5 sigue intacto.
+- 24nov13:25: delta consolidado UX+WAL verificado independientemente en Linux53/53/build/3smokes. Ver MUSE-GROK-CONSOLIDATED.md. Snapshot privado evita auxiliares SQLite; pin de artefactos intacto. Retest Chrome Mac del delta pendiente; no confundir con Mac del corte previo. Sin publicación/main/activación.
+
+- 24nov: corte local DOF + Taller, base4ad70b4, verificado para desarrollo. Ver VERIFIED-CUT-RECONCILIATION.md en raíz: alcance independiente,48seleccionadas, suite completa1477pass/3fail/41skip. No publicado/instalado ni corpus activado; publicación retenida hasta aprobación bajo instrucción20nov. Taller original Pedro más adaptación selectiva y arreglo carrera JSON. Mac/GLM intactos.
+
+
+- r32.1 comprueba el recorrido de dos minutas de café desde la importación hasta la edición con marcador, reapertura y exportación. Se cotejaron doce archivos en LibreOffice. Los 38 documentos históricos se restituyeron íntegros. La cobertura fue de 35/35 identificadores y 31/32 indicios. Se conservaron 47/50 hechos. Las nuevas mediciones y sus límites figuran en el [informe de privacidad y edición](../qa/privacidad-contextual-y-edicion-r32.md).
+
+- r31.1 añade 1 032 referencias del Anexo 4-B y 507 extractos con código y página cotejados. La prueba del ZIP recuperó las notas de cacao y café y sus seis archivos en LibreOffice. La reserva inédita de café cubrió 3/3 folios y 0/3 indicios, conservó 4/8 hechos y se restituyó entera. [Resultados y límites](../qa/reglas-producto-tmec-r31.md).
+
+- r30.1 permite cotejar en el equipo las cantidades de productores en dos celdas elegidas por el abogado. Tres libros propios ficticios produjeron la misma solicitud pública y tres resultados locales distintos. En dos certificaciones de práctica el modelo de nube citó ambos soportes y el equipo restituyó el folio. [Ejercicios, mediciones y límites](../qa/cotejo-productores-r30.md).
+
+- r29 incorpora el capítulo 5 del T-MEC y sus nueve elementos del Anexo 5-A, matrices XLSX con dirección de celda y un caso ficticio de productor. En OpenAI se verificó un envío público con la clave principal y la restitución local de dos celdas. En el ZIP se reabrieron dos notas y se imprimieron seis archivos. Suite de 1 473 aprobadas y diez omitidas. [Medición y fuentes](../qa/origen-matriz-r29.md).
+
+- r28.1 reúne el Reglamento aduanero completo con búsqueda temática, selección del inciso público, reservas locales por expediente y bloqueo antes del envío. ZIP probado en este Mac, 1 470 pruebas aprobadas, diez omitidas y nueve archivos impresos y cotejados en LibreOffice. [Cotejo del Reglamento](../qa/reglamento-aduanero-completo-r28.md) y [medición de privacidad](../qa/reservas-expediente-r27.md).
+
+- r26.1 entrega el piloto privado con lectura de soportes originales antes de enviar, búsqueda por folio y Reglamento de la Ley Aduanera. La copia extraída del ZIP completó los dos borradores, su reapertura y seis exportaciones verificadas en LibreOffice. Los dos envíos originales a OpenAI contenían material público. [Comprobaciones y límites](../qa/cotejo-expediente-reglamento-r26.md).
+
+- r25 admite reservas manuales en la pregunta, protege señales temporales de sonido y conserva referencias de producto ocultas dentro de otra sustitución. Los 38 documentos históricos conservaron sus cifras. En la reserva inédita de inspección la proyección cubrió 7/7 menciones directas, 1/2 indicios y conservó 4/6 hechos. ZIP reproducido en Chromium, seis archivos comprobados en LibreOffice y suite de 1 460 aprobadas y diez omitidas. [Medición, riesgos residuales y reproducción](../qa/privacidad-preguntas-retorno-r25.md).
+
+- r24 recupera la reparación en el extranjero y la sustitución por defecto en los dos primeros resultados. La biblioteca abre 277 encabezados de Ley Aduanera por página y el flujo de nube admite 20 pasajes seleccionados. Dos llamadas reales produjeron nota y lista después de una primera nota sin cita validada. El ZIP privado reprodujo las respuestas y los seis archivos abrieron en LibreOffice. En cada uno se cotejaron el cliente, ambas referencias y la continuación del artículo 117. Suite de 1 458 aprobadas y diez omitidas. [Informe y evidencia](../research/retorno-reparacion-aduana.md).
+
+- r23 permite enviar una pregunta documental de pago con el folio sustituido por el mismo marcador que sus dos soportes acreditados. En una llamada real el modelo identificó que comprador y vendedor figuraban como pagadores. Se reprodujo la respuesta después de corregir el tratamiento de H1 y de su pregunta secundaria incompleta. Se restituyó el folio, se abrieron los tres formatos Office y se verificó la reapertura desde el ZIP en este Mac. Suite JS de 1 457 aprobadas y diez omitidas. Ver `artifacts/dialogo-r23/`.
+
+- En 38 documentos de regresión se cubrieron 35/35 menciones directas, 31/32 indicios y se conservaron 48/50 expresiones útiles en la proyección conjunta. En el diálogo inédito de retorno se restauraron cuatro originales y las tres referencias conservaron el mismo alias. Persistieron un indicio audible y la pérdida de cuatro de seis expresiones útiles. La biblioteca congelada carece de entradas por identificador para Ley Aduanera 97, 115 y 117. Ver `docs/research/retorno-reparacion-aduana.md`.
+
+- r22 permite cotejar dos disposiciones en una pregunta y retomar ambas citas en la lista interna. Dos llamadas reales con hechos ficticios, 1 014 tokens de entrada y 300 de salida. El ZIP reprodujo las respuestas, recuperó los dos soportes y reabrió los dos borradores. Se comprobaron en LibreOffice los seis archivos. Suite JS con 1 452 aprobadas y diez omitidas. Ver `artifacts/consulta-r22/`.
+
+- Ensayo local de conversación libre sobre flete y seguro con una factura, un anexo y dos preguntas. Las ocho menciones directas quedaron cubiertas y los tres valores conservaron el mismo alias. Ninguno de los tres indicios indirectos quedó totalmente oculto. Se conservaron cinco de siete frases útiles, se restituyeron cuatro textos y no se hizo ninguna solicitud a la nube en este ensayo. Ver `eval/privacy-trade/dialogo-valoracion-r22.json` y `scripts/measure-intake-dialogue.mjs`.
+
+- r21 permite cancelar la lectura local, revisar escritos de hasta 60 000 caracteres por bloques y elegir soportes por número de línea o por texto. El ZIP se probó en este Mac con un informe ficticio de 11 726 caracteres, tres solicitudes simuladas, seis archivos de Office y tres reaperturas. La reserva inédita ocultó 6/6 identificadores y 5/6 indicios, y conservó 7/8 expresiones técnicas. La suite pasó con 1 451 pruebas y diez omitidas con antiword disponible. Ver `artifacts/privacidad-r21/`.
+
+- El histórico oficial del SNICE produjo 843 filas fechadas y una fila pendiente. En 814 filas se reconoció al menos un código DOF. Las tres coincidencias literales de perfiles y barras de aluminio tienen los códigos publicados para AD_29-24. El índice es de descubrimiento y necesita verificación normativa. Ver `scripts/index-snice-publications.py` y `docs/research/defensa-comercial-AD_29-24.md`.
+
+- Una nueva evaluación de privacidad de r20 con seis textos ficticios restituyó los seis y cubrió las seis apariciones de folios. Ocultó cinco de seis indicios y dejó íntegras cuatro de diez expresiones útiles. Cero líneas habilitadas para la nube. Ver `eval/privacy-trade/expedientes-defensa-r20.json` y `artifacts/defensa-r20/medicion-privacidad.json`.
+
+- r20 lleva AD_29-24 a la biblioteca y a las preguntas del expediente. Once puntos de tres resoluciones se cotejaron en el HTML y en los PDF completos del DOF. En el ZIP se probaron dos ejercicios, tres solicitudes con transporte simulado, tres reaperturas y seis archivos impresos con LibreOffice. El lanzador macOS pasó con dos claves simuladas. La suite JS registró 1,448 aprobadas y diez omitidas. Ver `artifacts/defensa-r20/`.
+
+- Defensa comercial en investigación. Se verificaron tres resoluciones sobre perfiles y barras de aluminio del expediente AD_29-24, con tres fichas de portada, localizadores y huellas. Ver `docs/research/defensa-comercial-AD_29-24.md`.
+
+- r19 abre el cotejo del pedimento desde una pregunta y conserva la línea documental de la fecha, la clave, el régimen y la fracción con NICO. En Chromium se probaron dos fechas, cuatro anchos y la reapertura. Las dos solicitudes reprodujeron exactamente la misma llamada pública de r18. LibreOffice abrió e imprimió los seis archivos de ambos recorridos, también desde el ZIP. Lanzador macOS con cuentas simuladas. Suite JS con 1,445 aprobadas y diez omitidas. Evidencia en `artifacts/pregunta-r19/`.
+
+- r18 integra el apéndice 9 del Anexo 22 en el piloto local. Se cotejaron las 39 descripciones y su página física con dos extractores. Se capturaron las fechas de captura y declaración de aluminio y azúcar y las tablas de 47 y 12 pares de fracción y NICO. En la segunda de dos llamadas reales, OpenAI redactó las opciones por periodo y el equipo eligió la de captura para el 21 de mayo. La prueba verificó tres exportaciones, cuatro anchos, movimiento reducido, reapertura del expediente y el ZIP en este Mac. Suite JS con 1442 aprobadas y 10 omitidas. Evidencia en `artifacts/pedimento-r18/`.
+
+- Catálogo de ediciones del Anexo 22 para investigación. Se extrajeron ocho enlaces oficiales del SAT y se capturaron los tres PDF publicados. El inventario conserva huellas y páginas (133, 1 y 9). La resolución del régimen transitorio y la conexión de estas ediciones a la interfaz siguen abiertas. Ver `docs/research/sat-anexo22-2026-11-19.md`.
+
+- r17 permite elegir líneas de cualquier documento como soporte local. Dos archivos de práctica acreditados pueden compartir un alias efímero en la consulta pública. Una generación real recuperó el folio en el párrafo de OpenAI y añadió tres soportes en Word, Excel y PowerPoint. Coste medido en tokens, 446 de entrada y 117 de salida. En 26 documentos ficticios se restituyeron 26 originales, se cubrieron 23/23 identificadores y 19/20 indicios y se conservaron 31/32 hechos anotados. La reserva tuvo seis documentos. Suite de JavaScript, 1438 aprobadas y 10 omitidas. Evidencia en `artifacts/privacidad-r17/`.
+
+- r16 incorpora hasta cuatro hechos sintéticos elegidos en una pregunta con fuente, permite continuar desde la carta y conserva la cita y los soportes. Tres envíos reales de OpenAI, 1,107 tokens de entrada y 227 de salida. Se verificaron los tres mensajes y cinco archivos Office. La suite JS terminó con 1,433 aprobadas, 10 omitidas y cero fallos. Evidencia en `artifacts/contexto-r16/`.
+
+- r15 conserva originales adjuntos en el expediente cifrado y coteja dos documentos de una misma operación. La factura TXT y el contrato Word produjeron evidencia distinta del flete. La nota y la matriz se abrieron en LibreOffice. Se verificó la restitución de ambos folios en los PDF obtenidos de Word, Excel, PowerPoint y la matriz previa. Reproducción del cuerpo público anterior, sin consumo adicional. Evidencia privada en `artifacts/documentos-r15/`.
+
+- r14.2 permite iniciar la investigación con una pregunta del expediente, seleccionar fuente y enfoque, revisar la solicitud pública y restituir la pregunta al exportar. El ZIP se probó en este Mac. Evidencia en `artifacts/consulta-r14/`, incluida una llamada real, la repetición de su respuesta, tres exportaciones Office y ocho preguntas de desarrollo. Suite de JS 1429 aprobadas, 10 omitidas, 0 fallos.
+
+- r13 incorpora 11,507 NICO de 8,134 fracciones, consultables por ocho o diez dígitos y por descripción. El paquete privado, el navegador, la restauración y los tres formatos Office se comprobaron en este Mac. La edición del SNICE es de abril de 2024. Evidencia local en `artifacts/nico-r13/`.
+
+- r12 incorpora búsqueda local por fracción o descripción, ficha con página fuente, consulta de seguimiento y libro comparativo. Hay 8,112 renglones con acuerdo entre dos extractores y 11,709 pares de código y página. Se probaron el ZIP local, 101 contratos y siete exportaciones. El informe del 19 de noviembre documenta el alcance.
+
+- r11 permite redactar la carta al cliente y una lista interna desde las citas de la primera nota. Se completó una práctica de origen con dos turnos reales y restitución del proveedor. Cuatro consultas reales en total, 1783 tokens reportados, nueve archivos Office abiertos en LibreOffice y 98 pruebas dirigidas. El paquete arrancó en macOS.
+
+- r10 ofrece contrastes de flete, regalías y acuses desde un soporte ficticio, con hipótesis elegida localmente y nueve exportaciones cotejadas en LibreOffice. Dos llamadas reales usaron 1179 tokens. El paquete privado abrió en macOS y reprodujo la nota con la tesis 2013396. El importador del Semanario pasó dos pruebas con archivos sintéticos.
+
+- r9 incorpora segunda lectura de contexto en Ollama, reglas de logística y corrección local de coincidencias con deshacer. En 38 narraciones sintéticas cubrió 43/43 identificadores anotados y conservó 49/66 términos útiles. Se probó desde el ZIP y pasaron 105 contratos dirigidos. No se ha establecido anonimización general.
+
+- r8 añade consumo local por cuenta y respaldo tras un rechazo explícito de la principal. Compilación, 98 pruebas dirigidas, navegador en cuatro anchos y lanzador desde ZIP verificados con claves ficticias. El historial conserva los tokens reportados y distingue resultados inciertos.
+
+- r7 añade valoración y pedimento, 13 pasajes de los artículos 36, 36-A, 64 y 65 de la Ley Aduanera, PDF cotejado y matrices cifradas por asunto. Prueba real con DOCX sintético y OpenAI, 741 tokens de entrada y 87 de salida. Excel local antes de la generación. Pruebas dirigidas 164/164 y exportaciones verificadas con LibreOffice.
+
+- r6 ofrece lecturas con dos fuentes en siete temas detectados localmente al importar un documento ficticio. En una prueba de navegador, el modelo eligió dos fragmentos cotejados y la prueba editó y exportó el soporte original en Word, Excel y PowerPoint. Se probaron 161 contratos y el paquete macOS. El texto libre del documento importado sigue local.
+
+- r5 guarda el texto ficticio y sus sustituciones en el expediente cifrado. La prueba integrada restituyó el proveedor tras una llamada real y exportó Word, Excel y PowerPoint. Pasaron 157 pruebas dirigidas. Sobre la muestra de Instinct se cubrieron 24/24 domicilios y quedaron íntegros 5/25 controles aduaneros. La captura de la LIGIE ya tiene localizadores por fracción y página para investigación. Ver el informe de comercio exterior del 19 de noviembre.
+
+- El lanzador privado r4 cifra el contenido del expediente, el borrador y la auditoría con una frase local. Abre una copia anterior en modo de sólo lectura para importarla una vez. La copia anterior sigue en claro. El paquete descomprimido abrió dos veces en una terminal de macOS y exportó los tres formatos después de reabrir. Se probaron dos cuentas temporales simuladas.
+
+- La entrega r3 permite revisar la protección y restitución del texto extraído de documentos ficticios nuevos en el navegador local. Medición con tres ejemplos de desarrollo y Ollama: 6/6 identificadores cubiertos, 1/6 expresiones operativas intactas, 3/3 restituciones. El texto libre permanece local.
+
+- El piloto r2 permite elegir un pasaje del índice público en el navegador y producir notas con cita literal, preguntas y tres exportaciones. Dos generaciones sintéticas reales sobre LCE 23 usaron 758 tokens de entrada y 161 de salida en total. La segunda devolvió tanto cita verificable como pregunta admitida.
+
+- 19/11/2026. Piloto privado de comercio en la rama local `local/comercio-piloto-20261119`. Una factura sintética pasó por Ollama y una llamada real a OpenAI. Se restituyeron cliente, asunto y proveedor y se exportaron tres formatos Office. Informe y límites en `docs/qa/comercio-exterior-piloto-2026-11-19.md`.
 
 - **API OpenAI:** dueño informó organización Rejon.AI con USD 20 de créditos hasta 16nov y USD 100 mensuales después; saldo/fecha no comprobados en consola. Plan en `docs/orchestration/openai-api-credit-window-2026-11-10.md`. Clave completa con terminación `OAwA` autenticó GET del modelo Luna HTTP200 y una generación sintética `store:false` respondió `LISTO`: 40 entrada/6 salida/46 tokens, 2056ms, costo estimado USD0,000007, cargo real no auditado. Keychain ahora coincide con el secreto completo; TXT temporal eliminado y `--auth` del proyecto pasó. En esta máquina, la importación de 164 caracteres por stdin a `security -w` guardó sólo 128; ítem truncado y duplicado retirados. Las anteriores HTTP401 no produjeron generaciones; este mecanismo de truncamiento explica la discrepancia de la importación observada. 4 pruebas dirigidas, suite1108/1108, build y revisión independiente PASS previos para el script. Los créditos API no aumentan la cuota Codex.
 - **Paquete Instinct:** `artifacts/Rejon-AI-Instinct-handoff-2026-11-10.zip` (local, ignorado por Git) contiene contexto de conversación, encargo de investigación de fuentes jurídicas públicas, cuatro capturas de UI sintética y manifiesto SHA-256. ZIP9 archivos/1.204.457B; integridad y hashes verificados. No contiene claves ni documentos de clientes según revisión de contenido y patrones básicos; no se ha enviado a Instinct ni se ha validado su informe.
@@ -41,6 +118,51 @@ El dueño autorizó push a `main` para colaboración. `main` avanzó por fast-fo
 **Restricción nueva de ejecución:** NO compilar nuevas dependencias H5/age ni ejecutar sus pruebas en el Mac del dueño. Cuatro sondas locales mostraron acceso a argv/env de un helper sintético pese a file/network deny. No se leyó ningún secreto real; no generalizar aislamiento. Se usa VM efímera estándar pública macos-15, entorno limpio y sin documentos/credenciales del dueño. Compilar no autoriza18tests: cada etapa tiene freeze/revisión propios. Fuentes e intentos fallidos preservados.
 
 ## Siguiente
+
+- Contrastar en documentos nuevos las descripciones de patios y embalajes que aún permiten reconocer el lugar, y la pérdida de información sobre un envío por la siguiente ruta. Medir los dos efectos antes de cambiar los criterios. Probar con los socios el recorrido de edición y restitución con datos ficticios.
+
+- Medir y mejorar el tratamiento de indicios de lugar y señales físicas repetidos con otras palabras en expedientes propios. Contrastar otras medidas locales con la reserva inédita de café. Para origen, comprobar cambios y correspondencias por fecha, notas de sección extensas y reglas con varias alternativas en asuntos nuevos.
+
+- Prioridad de privacidad. La muestra de empaque usada en desarrollo pasó a 4/4 indicios cubiertos. En el expediente nuevo de amarre e incidencia vial se cubrieron 2/4 indicios y se conservaron 3/7 hechos. Preparar otro expediente ficticio antes de modificar el detector. Medir por separado la ocultación de sucesos y procedencias, y la conservación de los hechos técnicos. El cotejo de hojas propias mantiene las dos celdas, sus cantidades y el resultado en el equipo.
+- Prioridad jurídica: medir en asuntos inéditos cómo responde a preguntas con varias obligaciones o excepciones del mismo artículo. Ampliar el cotejo del reglamento con reglas, disposiciones transitorias y cambios de vigencia por fecha de operación. La autoridad profesional y las pruebas en las cuentas y equipos de los socios siguen pendientes.
+
+- Medir en expedientes ficticios inéditos si se identifican operaciones con folios compartidos, referencias cruzadas y descripciones indirectas del equipo. Obtener cotejo jurídico de socios, probar el respaldo con su cuenta real y completar la actualización de las fuentes prioritarias por fecha de operación.
+
+- Permitir que un abogado retome una pregunta del expediente con los soportes y fuentes ya elegidos. Medir una nueva estrategia de detección contextual local en preguntas y anexos inéditos, con atención a indicios por sonidos y acontecimientos y a quién asumió o acredita una obligación. Mantener revisión independiente de la utilidad y la privacidad. Para retorno, medir en otro expediente ficticio si el flujo distingue que una pieza sustituida en un servicio de reparación puede corresponder a la misma mercancía que se exportó, y qué soporte permitiría comprobarlo.
+
+- Resolver las omisiones en referencias a acontecimientos y lugares descritos por atributos, y la pérdida de la pregunta cuando contiene una parte conocida. Usar nuevos diálogos de valoración con contradicciones y calificarlos antes de ampliar el envío de texto libre. Para el cotejo de fundamentos, obtener revisión de Lorenzo o Pedro sobre el razonamiento, la vigencia y las preguntas documentales.
+
+- Medir la identificación indirecta por acontecimientos locales en otra reserva inédita, con revisión humana de los hechos técnicos. Verificar la cuenta real de Lorenzo y el recorrido en los equipos físicos de los socios. El inventario de SNICE requiere cotejar cambios con el cuerpo del DOF y fechas de la operación.
+
+- Para AD_29-24, buscar actos intermedios y posteriores y validar las exclusiones con un abogado. Medir la conservación de características técnicas y la ocultación de indicios en nuevos documentos de defensa comercial antes de ampliar el contenido libre que puede salir del equipo.
+
+- Ampliar el cotejo por fecha, autoridad y mercancía a otros supuestos y probar preguntas con operaciones múltiples. Medir en expedientes ficticios inéditos si la protección local preserva los hechos y las relaciones entre partes necesarios para una conversación de varias vueltas. Revisar la respuesta frente a los documentos con un abogado independiente. Para los equipos de los socios y la segunda cuenta real sigue pendiente la prueba física.
+
+- Evaluar en documentos nuevos los indicios formados por oficina, turno y otras circunstancias compartidas. Recoger un juicio independiente de abogados sobre hechos jurídicos ocultos y riesgo de reidentificación. Para continuar el corpus de pedimentos, cotejar los transitorios de otros apéndices y probar con nuevas operaciones el alcance de las claves del apéndice 9.
+
+- Evaluar con Lorenzo y Pedro si pueden resolver o dejar pendiente una discrepancia realista usando los dos originales ficticios, la fecha de la operación y la cita. Validar cobertura de identificadores indirectos en documentos independientes y los equipos de 8 GB antes de ampliar a asuntos de clientes.
+
+- Probar preguntas inéditas con hechos contradictorios y más de una fuente. Medir si el abogado puede verificar cada condición y fecha de aplicación en el documento exportado. La investigación actual envía a la nube una pregunta pública reconstruida. Sigue pendiente la validación de un diálogo general sobre el contexto seudonimizado, la segunda cuenta real y los equipos de Lorenzo y Pedro.
+
+- Cotejar publicaciones posteriores y anotar vigencia por operación. Validar con el abogado una selección de fracción y NICO que dependa de una anotación. Ampliar los ensayos de privacidad con expedientes sintéticos nuevos y registrar la prueba del piloto en los equipos de los socios.
+
+- Reconciliar el XLSX informativo NICO de abril de 2024 de SNICE con el acuerdo oficial y sus reformas. La captura en investigación está en `artifacts/tarifa-r12/NICO-ABRIL24.xlsx`, con URL y huella en `nico-origen.json`. Separar fechas de operación y edición y medir equivalencia en casos del despacho. Siguen abiertas la conversación libre protegida, la cuenta real de Lorenzo y las pruebas en equipos de los socios.
+
+- Ampliar la conversación del abogado sobre hechos protegidos y medir qué se recupera o pierde con casos inéditos y revisión independiente. Validar el corpus, la segunda cuenta real y los equipos de los socios.
+
+- Ingerir una exportación oficial del Semanario, cotejar registro y recibo, y medir la pertinencia de los fundamentos con un abogado de comercio exterior. Probar el paquete en los equipos de Lorenzo y Pedro y verificar la segunda cuenta de OpenAI.
+
+- Medir con documentos nuevos de autor independiente la identificación por combinación entre pasajes, pérdida de hechos útiles y coste en equipo físico de 8 GB. Desarrollar el análisis de hechos minimizados desde más tipos de asuntos y comprobar el mensaje completo antes de ampliar el envío de texto libre.
+
+- Medir pertinencia de las sugerencias y preguntas sobre expedientes nuevos. El respaldo por cuota ya está probado con respuestas simuladas. Queda la prueba con las dos cuentas reales. Quedan pendientes el flujo libre protegido y la validación profesional.
+
+- Medir la pérdida de campos aduaneros y los identificadores indirectos en un conjunto reservado. Cotejar unidades, cuotas y transitorios de las tablas arancelarias. Quedan pendientes la segunda clave real, la revisión profesional, Windows y los equipos de los socios.
+
+- Ampliar la evaluación de anonimización, utilidad jurídica y fuentes de comercio antes de abrir el flujo de documentos libres. Revisar almacenamiento y distribución en los equipos de los socios.
+
+- Reducir el ocultamiento excesivo de términos aduaneros y validar con casos nuevos. Revisar de forma independiente el almacenamiento cifrado del piloto antes de cualquier uso con clientes reales.
+
+- Probar el mismo ejercicio ficticio en los equipos de Lorenzo y Pedro, verificar la segunda cuenta y revisar la calidad jurídica. Antes de admitir expedientes reales, validar documentos no vistos, protección del almacenamiento local y selección de fuentes por vigencia.
 
 **API OpenAI:** revisar el cargo y saldo en la consola sin suponer el monto restante. Congelar un lote S2b público/sintético sin respuestas esperadas en el prompt y comparar Luna/Sol con el mismo sobre, manteniendo el techo interno de USD20 y sin Astra rutinaria. La app privada H6 sigue condicionada por H4/H5.
 

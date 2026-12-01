@@ -1,0 +1,77 @@
+{
+ "schemaVersion": 1,
+ "status": "candidate-not-adopted-pending-QA",
+ "lawId": "MX-FED-LADUA",
+ "title": "LEY Aduanera",
+ "officialUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LAdua.pdf (case-sensitive: LADUA.pdf returns 404)",
+ "authority": "Cámara de Diputados del H. Congreso de la Unión",
+ "retrievedAt": "2026-11-18T14:37:50.766Z",
+ "httpStatus": 200,
+ "robotsHttpStatus": 404,
+ "robotsNote": "404 = absence of rules, not a verified allow",
+ "pdfSha256": "43927095d22ff7bc7780e78132d2160b5050b5f76026b539daec32be09d7341d",
+ "pdfBytes": 2088249,
+ "pdfPages": 220,
+ "pdfPath": "artifacts/legal-candidates/ladua-2026-11-18/snapshots/ladua/43927095d22ff7bc7780e78132d2160b5050b5f76026b539daec32be09d7341d.pdf (not committed)",
+ "textExtraction": {
+  "tool": "pdftotext -layout",
+  "textSha256": "56e9eda1478029b5f5ab70336d7bf2400d9140b17f68e572459d42bb67bfff94",
+  "characters": 869338
+ },
+ "publisherDeclaredLastReform": "DOF 19-11-2025 (in the PDF header)",
+ "catalogDiscrepancy": "RESOLVED 2026-11-18 by the Cámara index https://www.diputados.gob.mx/LeyesBiblio/ref/ladua.htm: DOF 27-12-2025 is an RGCE amounts update, not a statutory reform. The statutory reform in the PDF header (DOF 19-11-2025) is consistent with that index.",
+ "licenseBasis": "official-legislative-text per catalog reuseBasis; not an individualized license opinion.",
+ "validation": {
+  "distinctArticleHeadings": 203,
+  "first": 1,
+  "last": 203,
+  "gapsInSequence": [],
+  "numberingResets": 18,
+  "hasTransitorios": true,
+  "eligibilityCondition": "Numbering resets (likely transitorios by decree) must be isolated by decree block or excluded with documentation before adoption, as for the Nuevo León candidate. The standard is not changed.",
+  "notChecked": [
+   "comparison with DOF",
+   "which reform is the latest (see catalogDiscrepancy)",
+   "currentness",
+   "fidelity sample",
+   "internal cross-references",
+   "Anexos or tables outside article text"
+  ],
+  "bodyTransitoriosSeparation": "Feasible: body ends at first 'Transitorios' heading (line 10399 of 13237 in pdftotext -layout output). Body arts 1-203 present without gaps; 294 body headings vs 203 distinct because of suffix articles (e.g. -A). 32 article-like headings after that point are references inside decree transitorios and must be excluded. Not implemented in importer."
+ },
+ "limits": "Candidate in a separate area. Not in the frozen library, not used by the app.",
+ "pendingReform": {
+  "decree": "DECRETO por el que se reforman y adicionan diversas disposiciones de la Ley Aduanera",
+  "dof": "2026-10-23 (Edición Vespertina)",
+  "sources": [
+   "https://www.diputados.gob.mx/LeyesBiblio/ref/ladua/LAdua_ref21_23oct26.pdf (Cámara copy, read)",
+   "https://sidof.segob.gob.mx/notas/5802077 (found in search, content not read)"
+  ],
+  "articlesTouched": "151 (primer párrafo, fr. VII), 153 (2o párrafo), 154 (2o párrafo), 177 (fr. XII); adds to 144 (fr. XII, párrafo 2o) and 185 (frs. I, II, III, párrafo 2o)",
+  "entryIntoForce": "2027-01-01",
+  "consequence": "On 2026-11-18 the 19-11-2025 text in this PDF is the in-force text, but it will be outdated for those articles from 2027-01-01. The Cámara PDF header still says 19-11-2025 (index already lists the decree). Adoption would need the amended articles integrated or a currentness label.",
+  "entryIntoForceDate": "2027-01-01",
+  "entryIntoForceBasis": "Primero transitorio, per Cámara copy of the decree; the issuer text on sidof docFuente was read by independent QA and matched (QA report 15:39), not by the author"
+ },
+ "adoptionPreconditions": [
+  {
+   "id": "dof-full-text-comparison",
+   "status": "open",
+   "evidence": null,
+   "requires": "completed text-to-text comparison of every article against the DOF consolidated or original publications, with source and date recorded in validation.dofComparison"
+  },
+  {
+   "id": "transitory-pages-decision",
+   "status": "open",
+   "evidence": null,
+   "requires": "decision, by independent QA, on the 61 pages after the transitory boundary that the importer does not structure (coverage.transitoryPagesNotStructured)"
+  },
+  {
+   "id": "validity-window-plan-2027-01-01",
+   "status": "open",
+   "evidence": null,
+   "requires": "plan to record a validity window: this text is in force until 2027-01-01 and the DOF 23-10-2026 decree then amends arts. 144, 151, 153, 154, 177, 185; adoption needs the amended text or a dated validity label"
+  }
+ ],
+ "adoptionPreconditionsNote": "All open. None may be marked satisfied without recorded evidence. Candidate stays quarantined and out of the frozen library and the app."
+}

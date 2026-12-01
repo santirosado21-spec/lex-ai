@@ -185,3 +185,30 @@ test('terminating the extraction wrapper terminates nested parser workers (Node 
   const worker=new Worker(outer,{eval:true,workerData:{inner,file:heartbeat}});await new Promise((resolve,reject)=>{worker.once('message',resolve);worker.once('error',reject);});
   await new Promise(resolve=>setTimeout(resolve,40));await worker.terminate();const before=await readFile(heartbeat,'utf8');await new Promise(resolve=>setTimeout(resolve,50));assert.equal(await readFile(heartbeat,'utf8'),before);
 });
+
+test('acquisition script failure reports the real reason (wrong registry or unknown document) in a bounded detail field',async()=>{
+  const run=promisify(execFile)(process.execPath,['scripts/legal-acquisition.mjs','--live','--documents','no-such-document'],{cwd:path.resolve('.')});
+  await assert.rejects(run,error=>{const out=JSON.parse(error.stderr);return out.errorCategory==='invalid-or-failed-acquisition'&&/unknown or not approved/.test(out.detail)&&out.detail.length<=200;});
+});
+
+test('post-body preservation sidecar survives quarantine without entering article records',async t=>{
+ const rawText='ANEXO de cantidades.\nArtículo 144. Tabla sintética.\n';
+ const sidecar={recordKind:'rgce-amount-annex',rawText,textSha256:digest(rawText),sourcePages:[2],pageTexts:[{page:2,text:rawText}],quality:{status:'quarantined'}};
+ const options=await setup(t,{extractor:async(...args)=>({...await extractor(...args),postBodyRecords:[sidecar]})});
+ const report=await runPublicAcquisition(options);const saved=await read(options.outputDir,report.documents[0].extractionPath);
+ assert.equal(saved.records.length,1);assert.equal(saved.postBodyRecords.length,1);assert.equal(saved.postBodyRecords[0].rawText,rawText);
+ for(const key of ['published','indexed'])assert.equal(saved.postBodyRecords[0][key],false);
+ assert.equal(saved.postBodyRecords[0].status,'quarantined');
+ const invalid=await setup(t,{extractor:async(...args)=>({...await extractor(...args),postBodyRecords:[{...sidecar,rawText:rawText+'tamper'}]})});
+ const failed=await runPublicAcquisition(invalid);assert.equal(failed.documents[0].errorCategory,'extraction-invalid');
+});
+
+test('layout option changes immutable extraction cache key, preserved without reinterpreting old cache',async t=>{
+ const r=registry();r.documents[0].url='https://www.diputados.gob.mx/LeyesBiblio/regley/Reg_LAdua.pdf';r.documents[0].textLayer='poppler';
+ let calls=0;const mock=async(...args)=>{calls++;return extractor(...args);};
+ const opts=await setup(t,{plan:buildAcquisitionPlan(r,{now:capture}),extractor:mock});
+ const old=await runPublicAcquisition(opts);assert.equal(old.summary.extracted,1);const oldPath=old.documents[0].extractionPath;const oldBytes=await readFile(path.join(opts.outputDir,oldPath));
+ r.documents[0].textLayout='regulation-pinned-v1';const plan=buildAcquisitionPlan(r,{now:capture});
+ const fresh=await runPublicAcquisition({...opts,plan,mode:'offline'});assert.equal(fresh.summary.cached,0);assert.equal(calls,2);assert.notEqual(fresh.documents[0].extractionPath,oldPath);assert.deepEqual(await readFile(path.join(opts.outputDir,oldPath)),oldBytes);
+ const replay=await runPublicAcquisition({...opts,plan,mode:'offline'});assert.equal(replay.summary.cached,1);assert.equal(calls,2);assert.match(replay.config.parserVersion,/postbody-2$/);
+});

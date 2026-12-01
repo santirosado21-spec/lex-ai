@@ -1,6 +1,9 @@
+import {regulationTitle,regulationLawId,customsInstrumentForArticle} from './corpus/customs-edition.mjs';
+import {createIntakeGenerator,createIntakePilot} from './intake-pilot.mjs';
 import {registerTimeBilling} from './time-billing.mjs';
 import jurisdictions from '../resources/mexico-jurisdictions.json' with {type:'json'};
 import {buildGroundedSchema,validateGroundedOutput} from './grounded-output.mjs';
+import {generateValidated} from './bounded-generation.mjs';
 import {buildMixedSchema,validateMixedOutput,MIXED_INSTRUCTIONS,EVIDENCE_ABSTENTION} from './grounded-output-mixed.mjs';
 import {createThreadMemory,buildUnifiedContext} from './thread-memory.mjs';
 import { createMatterTasks } from './matter-tasks.mjs';
@@ -57,8 +60,9 @@ function isFollowUpQuestion(value) {
   return /^(?:y|tambien|entonces|sobre lo anterior|respecto de lo anterior|el articulo anterior|esa|ese|esto|aquello)\b/.test(compact);
 }
 
-export async function createService({dataDir,corpusPath,inference,stt:injectedStt,mailTransport,schedulerEnabled=process.env.LEX_DESKTOP==='1',publicLibrary=null,stateLibrary=createStateLibrary(),openFile=null,clock=()=>new Date(),plannerTimeZone='America/Mexico_City'}) {
-  const store=createStore(dataDir);
+export async function createService({dataDir,corpusPath,inference,stt:injectedStt,mailTransport,schedulerEnabled=process.env.LEX_DESKTOP==='1',publicLibrary=null,stateLibrary=createStateLibrary(),openFile=null,clock=()=>new Date(),plannerTimeZone='America/Mexico_City',intakePilot=false,nativePilotPreparation=false,intakeGenerate,pilotPassphrase}) {
+  if(pilotPassphrase!==undefined&&!intakePilot)throw Error('El almacenamiento cifrado está disponible para el piloto.');
+  const store=createStore(dataDir,{pilotPassphrase});
   const stt=injectedStt||createStt({dataDir});
   let corpus=[];
   try {
@@ -98,11 +102,11 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
     });
   }
   const chat=createConversation({store,workspace,matter,record:rememberTurn,inference,historyProvider:(scope,threadId,limit=4)=>unifiedHistory(scope,Math.min(64,limit),threadId),memoryProvider:threadMemory.read});
-  const drafts=createReplyDrafts({store,workspace,matter,openFile,clock:plannerNow});
+  const drafts=createReplyDrafts({store,workspace,matter,openFile,clock:plannerNow,timeZone:plannerTimeZone});
   const email=createLocalEmail({store,workspace,matter,transport:mailTransport,clock:plannerNow,schedulerEnabled:false});
   const proactive=createProactiveDrafts({store,workspace,matter,inference,record,clock:plannerNow});
   async function schedulerTick(){return {email:await email.tick(),proactive:await proactive.tick()};}
-  const schedulerTimer=schedulerEnabled?setInterval(()=>{void schedulerTick().catch(()=>{});},15000):null;schedulerTimer?.unref?.();
+  const schedulerTimer=schedulerEnabled&&!intakePilot?setInterval(()=>{void schedulerTick().catch(()=>{});},15000):null;schedulerTimer?.unref?.();
   function reminderFields(payload,allowed){for(const key of Object.keys(payload))if(!allowed.includes(key))throw new Error(`Campo de recordatorio no admitido: ${key}.`);}
   function reminderDueAt(value){
     if(value===undefined||value===null||value==='')return null;
@@ -143,14 +147,63 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
     return quotes.length?quotes:[fallback];
   }
   const titleKey=value=>normalize(value).replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();
+  // Plural or list references ("artículos 78 y 1832 del Código de Comercio").
+  // Each list binds only to the law named right after it. A list with an unknown,
+  // missing or ambiguous law returns {unavailable:true}: nothing is substituted.
+  const pilotLaws=intakePilot?[{title:regulationTitle,lawId:regulationLawId,jurisdiction:'MX-FED'},{title:'Ley Aduanera',lawId:'MX-FED-LADUA',jurisdiction:'MX-FED'}]:[];
+  function listedArticleReferences(query){
+    const text=normalize(query)
+      .replace(/\bccf\b/g,'codigo civil federal').replace(/\bcpeum\b/g,'constitucion politica de los estados unidos mexicanos')
+      .replace(/\bconstitucion\b(?! politica)/g,'constitucion politica de los estados unidos mexicanos');
+    const num='\\d{1,6}(?:\\s*-\\s*[a-zñ]\\b|\\s+(?:bis|ter|quater|quinquies)\\b)?';
+    // A range is not a list: never bind just its first provision.
+    const rangeRe=new RegExp('\\b(?:articulos?|arts?[.]?)\\s+'+num+'(?:\\s*(?:,|\\by\\b|\\be\\b)\\s*'+num+')*\\s*(?:[-–—]|\\ba\\b|\\bal\\b|\\bhasta\\b)\\s*'+num+'\\b');
+    if(rangeRe.test(text))throw Error('Los rangos de artículos no están disponibles. Escribe un solo artículo o una lista explícita breve, por ejemplo artículos 97 y 117 de la Ley Aduanera.');
+    const groupRe=new RegExp('\\b(articulos?|arts?[.]?)\\s+('+num+'(?:\\s*(?:,|\\by\\b|\\be\\b)\\s*'+num+')*)','g');
+    const groups=[...text.matchAll(groupRe)].map(m=>({plural:/s$/.test(m[1])||/^arts\b/.test(m[1]),start:m.index,end:m.index+m[0].length,
+      items:[...m[2].matchAll(new RegExp(num,'g'))].map(x=>x[0].replace(/\s*-\s*/,'-').replace(/\s+/g,'-').toUpperCase())}));
+    if(!groups.length||!(groups.length>1||groups[0].items.length>1||groups[0].plural))return null;
+    const candidates=[...pilotLaws,...corpus.map(c=>({title:c.title,lawId:null,jurisdiction:c.jurisdiction})),...(publicLibrary?.status?.().laws??[]).map(c=>({title:c.title,lawId:c.id,jurisdiction:c.jurisdiction}))];
+    const mentions=segment=>{const k=' '+titleKey(segment)+' ';const out=[];
+      for(const c of candidates){const t=' '+titleKey(c.title)+' ';let at=k.indexOf(t);while(at>=0){out.push({at,len:t.length,c});at=k.indexOf(t,at+1);}}
+      // A longer title that contains a shorter one wins at the same place.
+      return out.filter(a=>!out.some(b=>b!==a&&b.at<=a.at&&b.at+b.len>=a.at+a.len&&b.len>a.len)).sort((a,b)=>a.at-b.at||Number(Boolean(b.c.lawId))-Number(Boolean(a.c.lawId)));};
+    const allLaws=new Set(mentions(text).map(m=>m.c.title));
+    const refs=[];
+    for(let i=0;i<groups.length;i++){
+      const g=groups[i],segment=text.slice(g.end,i+1<groups.length?groups[i+1].start:text.length);
+      const found=mentions(segment);let law;
+      const named=/^\s*(?:,\s*)?(?:de|del)\s+(?:la\s+|el\s+)?(?:codigo|ley|constitucion|reglamento)\b/.test(segment);
+      if(found.length){
+        const first=found[0];
+        // Only the law that starts the segment is bound; a second list inside it means ambiguity.
+        if(/(?:,|\by\b|\be\b)\s*\d{1,6}\b/.test(segment))return {unavailable:true};
+        law=first.c;
+      }else if(named)return {unavailable:true};
+      else if(allLaws.size===1)law=mentions(text)[0].c;
+      else return {unavailable:true};
+      const key=titleKey(law.title);
+      const lawId=law.lawId??(law.jurisdiction==='MX-FED'&&key==='codigo civil federal'?'MX-FED-CCF':null);
+      for(const articleId of g.items)refs.push({lawId,jurisdiction:law.jurisdiction,titleKey:key,articleId});
+    }
+    const seen=new Set();
+    return {multi:true,refs:refs.filter(r=>{const k=r.jurisdiction+'|'+r.titleKey+'|'+r.articleId;if(seen.has(k))return false;seen.add(k);return true;})};
+  }
+  function lookupReference(reference){
+    if(publicLibrary&&reference.lawId&&reference.jurisdiction==='MX-FED'){const found=publicLibrary.lookupArticle?.({lawId:reference.lawId,articleId:reference.articleId});if(found)return [found];}
+    return corpus.filter(s=>s.jurisdiction===reference.jurisdiction&&titleKey(s.title)===reference.titleKey&&titleKey(String(s.article)).replace(/^articulo /,'').replace(/ /g,'-').toUpperCase()===reference.articleId).slice(0,1);
+  }
   function explicitArticleReference(query,jurisdiction){
     const stateReference=stateLibrary?.reference(query);if(stateReference)return stateReference;
     if(requestedLegalJurisdiction(query)?.exactOnly)return {unavailable:true};
+    const listed=listedArticleReferences(query);if(listed)return listed;
     const article=/\b(?:articulo|art[.]?)\s+(\d{1,6})(?:[oº°])?(?:\s*-\s*([a-zñ]|\d+))?(?:\s+(bis|ter|quater|quinquies))?(?:\s*-\s*(\d+))?\b/i.exec(normalize(query));
     if(!article)return null;
     const normalized=' '+titleKey(query)+' ';
-    const candidates=[...corpus.map(s=>({title:s.title,lawId:null,jurisdiction:s.jurisdiction})),...(publicLibrary?.status?.().laws??[]).map(s=>({title:s.title,lawId:s.id,jurisdiction:s.jurisdiction}))];
-    const match=candidates.filter(s=>normalized.includes(' '+titleKey(s.title)+' ')).sort((a,b)=>titleKey(b.title).length-titleKey(a.title).length||Number(Boolean(b.lawId))-Number(Boolean(a.lawId)))[0];
+    const candidates=[...pilotLaws,...corpus.map(s=>({title:s.title,lawId:null,jurisdiction:s.jurisdiction})),...(publicLibrary?.status?.().laws??[]).map(s=>({title:s.title,lawId:s.id,jurisdiction:s.jurisdiction}))];
+    const instrument=intakePilot?customsInstrumentForArticle(query):null;
+    if(instrument?.unavailable)return {unavailable:true};
+    const match=candidates.filter(s=>instrument?s.lawId===instrument.lawId:normalized.includes(' '+titleKey(s.title)+' ')).sort((a,b)=>titleKey(b.title).length-titleKey(a.title).length||Number(Boolean(b.lawId))-Number(Boolean(a.lawId)))[0];
     const ccfAlias=/\bccf\b/i.test(query);
     const localConstitution=/\bconstitucion\b.*\b(?:cdmx|distrito federal|estado(?!s)|local|ciudad)\b/.test(normalize(query));
     if(!match&&localConstitution)return {unavailable:true};
@@ -168,6 +221,7 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
     if(reference){
       if(reference.unavailable)return [];
       if(reference.state){const found=stateLibrary.lookupArticle(reference);return found?[found]:[];}
+      if(reference.multi){const all=reference.refs.map(lookupReference);return all.some(a=>!a.length)?[]:all.flat();}
       if(publicLibrary&&reference.lawId&&reference.jurisdiction==='MX-FED'){const found=publicLibrary.lookupArticle?.({lawId:reference.lawId,articleId:reference.articleId});if(found)return [found];}
       return corpus.filter(s=>s.jurisdiction===reference.jurisdiction&&titleKey(s.title)===reference.titleKey&&titleKey(String(s.article)).replace(/^articulo /,'').replace(/ /g,'-').toUpperCase()===reference.articleId).slice(0,1);
     }
@@ -183,7 +237,7 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
       .map(s=>({source:s,score:terms.reduce((n,t)=>n+(normalize(`${s.title} ${s.article} ${s.text}`).includes(t)?1:0),0)}))
       .filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,5).map(x=>({...x.source,relevance:x.score}));
   }
-  function state(){const w=workspace(),matters=store.list('matter');return {workspace:w,matters,documents:store.list('document').map(({text:_,...d})=>d),answers:drafts.presentMany(store.list('answer')),chatTurns:drafts.presentMany(chat.list()),drafts:drafts.list(),feedback:store.list('feedback'),proposals:store.list('proposal'),tasks:store.list('task'),reminders:w?matters.flatMap(m=>store.listReminders(w.id,m.id)):[],skills,sources:corpus};}
+  function state(){const w=workspace(),matters=store.list('matter');return {...(inference?.reasoningStatus?{reasoning:inference.reasoningStatus}:{}),workspace:w,matters,documents:store.list('document').map(({text:_,...d})=>d),answers:drafts.presentMany(store.list('answer')),chatTurns:drafts.presentMany(chat.list()),drafts:drafts.list(),feedback:store.list('feedback'),proposals:store.list('proposal'),tasks:store.list('task'),reminders:w?matters.flatMap(m=>store.listReminders(w.id,m.id)):[],skills,sources:corpus};}
   function listMatters(){const w=requireWorkspace();return store.list('matter').filter(item=>item.workspaceId===w.id);}
   function matterCounterparties(value){
     if(!Array.isArray(value)||value.length>10)throw new Error('Contrapartes: proporciona entre 0 y 10 nombres.');
@@ -200,6 +254,12 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
   }
   function matterFields(p,allowed){
     if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(key=>!allowed.includes(key)))throw new Error('Campo de asunto no admitido.');
+  }
+  function createWorkspace(p){
+    if(workspace())throw new Error('Este almacenamiento ya pertenece a un despacho. No se puede reemplazar.');
+    const name=text(p.name,'Nombre',120);
+    if(!Array.isArray(p.practiceAreas)||!p.practiceAreas.length||p.practiceAreas.length>20||p.practiceAreas.some(a=>typeof a!=='string'||a.length<1||a.length>60))throw new Error('Selecciona entre 1 y 20 áreas de práctica.');
+    return record('workspace',{name,practiceAreas:[...new Set(p.practiceAreas)]});
   }
   function createMatter(p){
     matterFields(p,['title','client','jurisdiction','counterparties']);
@@ -255,7 +315,7 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
     void m;store.audit('answer.export',answer.id);
     return {name:`LEX-analisis-${answer.id.slice(0,8)}.docx`,base64:buffer.toString('base64'),mime:DOCX_MIME};
   }
-  function exportAnswer(p){const answer=scoped('answer',p.answerId,p.matterId);const shown=drafts.presentMany([answer])[0];if(shown.editedDraft)return drafts.export({draftId:shown.editedDraft.id,matterId:p.matterId});const m=matter(p.matterId);return buildAnswerDocx({firm:workspace(),matter:m,answer}).then(buffer=>finishExportAnswer(p,buffer));}
+  function exportAnswer(p){const answer=scoped('answer',p.answerId,p.matterId);const shown=drafts.presentMany([answer])[0];if(shown.editedDraft)return drafts.export({draftId:shown.editedDraft.id,matterId:p.matterId});const m=matter(p.matterId);return buildAnswerDocx({firm:workspace(),matter:m,answer,timeZone:plannerTimeZone}).then(buffer=>finishExportAnswer(p,buffer));}
   function comparedDocuments(p,auditAction='document.compare'){
     if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(key=>!['matterId','documentIdA','documentIdB'].includes(key)))throw new Error('Parámetros de comparación inválidos.');
     const m=matter(p.matterId),a=scoped('document',p.documentIdA,m.id),b=scoped('document',p.documentIdB,m.id);
@@ -323,7 +383,7 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
       let prepared=null;
       validateAgentRequest({matterId:proposal.matterId,action:proposal.action,args:proposal.args,origin:proposal.origin});
       if(proposal.action==='document.import')prepared=await extractDocument(proposal.args.name,proposal.args.base64);
-      if(proposal.action==='answer.export'){const answer=scoped('answer',proposal.args.answerId,proposal.matterId);prepared=await buildAnswerDocx({firm:workspace(),matter:matter(proposal.matterId),answer});}
+      if(proposal.action==='answer.export'){const answer=scoped('answer',proposal.args.answerId,proposal.matterId);prepared=await buildAnswerDocx({firm:workspace(),matter:matter(proposal.matterId),answer,timeZone:plannerTimeZone});}
       return store.transaction(()=>{
         proposal=store.getAgentProposal(p.proposalId);
         if(!proposal||proposal.workspaceId!==w.id)throw new Error('Propuesta de agente no encontrada.');
@@ -344,7 +404,14 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
   }
 
   const timeBilling=registerTimeBilling({requireWorkspace,matter,listMatters,clock:plannerNow},store);
-  async function dispatch(action,p={}) {
+  const intake=intakePilot
+    ?createIntakePilot({legalSources:corpus,nativePilotPreparation,store,workspace,matter,createWorkspace,createMatter,publicLibrary,explicitArticleReference,timeZone:plannerTimeZone,generate:intakeGenerate??createIntakeGenerator()})
+    :null;
+  async function dispatch(action,p={},{signal}={}) {
+    if(typeof action==='string'&&action.startsWith('intake.')){
+      if(!intake)throw new Error('El piloto de alta está desactivado.');
+      return intake(action,p,{signal});
+    }
     if(!p||typeof p!=='object'||Array.isArray(p))throw new Error('Parámetros inválidos.');
     if(typeof action==='string'&&/^(?:time|billing|resolution|statistics)\./.test(action))return timeBilling.dispatch(action,p);
     if(typeof action==='string'&&action.startsWith('agent.'))return agentDispatch(action,p);
@@ -394,12 +461,7 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
       case 'planner.propose': {
         return plannerPropose(p);
       }
-      case 'workspace.create': {
-        if(workspace())throw new Error('Este almacenamiento ya pertenece a un despacho. No se puede reemplazar.');
-        const name=text(p.name,'Nombre',120);
-        if(!Array.isArray(p.practiceAreas)||!p.practiceAreas.length||p.practiceAreas.length>20||p.practiceAreas.some(a=>typeof a!=='string'||a.length<1||a.length>60))throw new Error('Selecciona entre 1 y 20 áreas de práctica.');
-        return record('workspace',{name,practiceAreas:[...new Set(p.practiceAreas)]});
-      }
+      case 'workspace.create': return createWorkspace(p);
       case 'matter.create': {
         return createMatter(p);
       }
@@ -536,7 +598,7 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
     const terms=researchWords(query),exactArticle=explicitArticleReference(query,jurisdiction);
     const chunks=scope?store.search(scope,query).filter(c=>isRelevant(c.text,terms)):[];
     let legal=research(query,jurisdiction).map(s=>s.id.startsWith('PUB-')?publicLibrary?.getSource(s.id):s).filter(Boolean)
-      .filter(s=>s.jurisdiction===jurisdiction&&isRelevant(`${s.title} ${s.article} ${s.text}`,terms,{exactArticle:Boolean(exactArticle&&!exactArticle.unavailable)}));
+      .filter(s=>(exactArticle&&!exactArticle.unavailable||s.jurisdiction===jurisdiction)&&isRelevant(`${s.title} ${s.article} ${s.text}`,terms,{exactArticle:Boolean(exactArticle&&!exactArticle.unavailable)}));
     if(ranking)legal=ranking.rankHybrid(legal);
     if(fragments)legal=legal.map(source=>{
       const article={...source,lawId:source.lawId||source.id,article:String(source.article||'')};
@@ -552,6 +614,7 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
   }
 
   async function analyze(payload,onToken=()=>{},{signal}={}) {
+    if(inference?.reasoningStatus?.available===false)throw Object.assign(new Error(inference.reasoningStatus.message),{code:inference.reasoningStatus.code});
     if(payload?.mode==='auto'||payload?.skillId==='auto'){
       if(!payload||typeof payload!=='object'||Array.isArray(payload)||Object.keys(payload).some(key=>!['mode','question','matterId','skillId','threadId'].includes(key))||payload.mode!==undefined&&payload.mode!=='auto')throw Error('Solicitud de asistente inválida.');
       const threadId=validThread(payload.threadId);
@@ -667,15 +730,10 @@ ${grounded ? 'Devuelve SOLO JSON: {"paragraphs":[{"sourceId":"ID recibido","quot
     }
     busy=true;const started=Date.now();
     try {
-      let raw='';
-      for await(const chunk of inference.generate(messages,{signal,outputSchema})){
-        if(typeof chunk!=='string')throw new Error('El motor local devolvió un fragmento inválido.');
-        raw+=chunk;if(raw.length>40_000)throw new Error('El modelo superó el límite de salida.');
-      }
-      if(signal?.aborted)throw new Error('Análisis cancelado.');
       let checked;
-      try{checked=automatic?validateMixedOutput(raw,promptEvidence):grounded?validateGroundedOutput(raw,promptEvidence).validated:validateModelOutput(raw,promptEvidence);}
-      catch(error){if(!automatic||error.code!=='UNGROUNDED_CLAIM')throw error;return finishNonGroundedAnswer({m,skill,payload,threadId,text:EVIDENCE_ABSTENTION,status:'abstained-no-relevant-sources',onToken,signal});}
+      try{
+        checked=(await generateValidated({generate:(turn,o)=>inference.generate(turn,{...o,outputSchema}),messages,signal,validate:raw=>automatic?validateMixedOutput(raw,promptEvidence):grounded?validateGroundedOutput(raw,promptEvidence).validated:validateModelOutput(raw,promptEvidence)})).value;
+      }catch(error){if(!automatic||error.code!=='UNGROUNDED_CLAIM')throw error;return finishNonGroundedAnswer({m,skill,payload,threadId,text:EVIDENCE_ABSTENTION,status:'abstained-no-relevant-sources',onToken,signal});}
       const restoreId=id=>{const canonical=canonicalByModelId.get(id);if(!canonical)throw new Error('Identificador de fuente fuera del mapa de esta respuesta.');return canonical;};
       const restored={analysis:checked.text.replace(/\[([^\]\n]+)\]/g,(_,id)=>`[${restoreId(id)}]`),citations:checked.citations.map(c=>({sourceId:restoreId(c.id),quote:c.quote}))};
       const validated=automatic?{...checked,citations:checked.citations.map(c=>({...evidence.find(s=>s.id===restoreId(c.id)),id:c.id,canonicalId:restoreId(c.id),quote:c.quote}))}:validateModelOutput(JSON.stringify(restored),evidence);

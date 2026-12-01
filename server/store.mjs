@@ -1,14 +1,18 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, chmodSync } from 'node:fs';
+import {attachPilotRecordVault,PILOT_VAULT_FILE} from './privacy/pilot-record-vault.mjs';
+import { mkdirSync, chmodSync, existsSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
-export function createStore(dataDir) {
+export function createStore(dataDir,{pilotPassphrase}={}) {
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+  if (pilotPassphrase!==undefined&&!lstatSync(dataDir).isDirectory())throw Error('La carpeta del expediente debe ser un directorio local.');
   chmodSync(dataDir, 0o700);
   const path = join(dataDir, 'lex.sqlite');
-  const db = new DatabaseSync(path);
-  chmodSync(path, 0o600);
+  const protect = pilotPassphrase !== undefined;
+  if (!protect && existsSync(join(dataDir,PILOT_VAULT_FILE))) throw Error('Este expediente requiere su frase local.');
+  const db = new DatabaseSync(protect ? ':memory:' : path);
+  if (!protect) chmodSync(path, 0o600);
   db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=DELETE;
     CREATE TABLE IF NOT EXISTS records (id TEXT PRIMARY KEY, kind TEXT NOT NULL, matter_id TEXT, payload TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS records_scope ON records(kind,matter_id);
@@ -108,6 +112,13 @@ export function createStore(dataDir) {
       updated_at TEXT NOT NULL,
       PRIMARY KEY(workspace_id,matter_id)
     );`);
+  // Add exact paused time without rewriting existing entries or the schema marker.
+  // Older timers have only rounded minutes; their lost sub-minute history is unknown.
+  if(!db.prepare('PRAGMA table_info(active_timers)').all().some(column=>column.name==='accumulated_milliseconds')){
+    db.exec('BEGIN IMMEDIATE');
+    try{db.exec('ALTER TABLE active_timers ADD COLUMN accumulated_milliseconds INTEGER CHECK(accumulated_milliseconds >= 0); UPDATE active_timers SET accumulated_milliseconds=accumulated_minutes*60000; COMMIT');}
+    catch(error){db.exec('ROLLBACK');throw error;}
+  }
   const schemaVersion=db.prepare('PRAGMA user_version').get().user_version;
   const legacyMatters=db.prepare("SELECT id,payload FROM records WHERE kind='matter'").all()
     .filter(row=>{try{return !Object.hasOwn(JSON.parse(row.payload),'counterparties');}catch{return false;}});
@@ -123,6 +134,11 @@ export function createStore(dataDir) {
       }
       db.exec(`PRAGMA user_version=${Math.max(schemaVersion,3)}; COMMIT`);
     } catch(error) {db.exec('ROLLBACK');throw error;}
+  }
+  let secure;
+  if (protect) {
+    try {secure=attachPilotRecordVault(db,dataDir,pilotPassphrase);}
+    catch(error){db.close();throw error;}
   }
   const parse = r => r ? JSON.parse(r.payload) : null;
   return {
@@ -227,11 +243,11 @@ export function createStore(dataDir) {
       return result.changes;
     },
     getActiveTimer(workspaceId,userId) {
-      return db.prepare('SELECT workspace_id AS workspaceId,user_id AS userId,matter_id AS matterId,started_at AS startedAt,accumulated_minutes AS accumulatedMinutes,paused_at AS pausedAt,state,rate_centavos AS rateCentavos,billable,description,currency FROM active_timers WHERE workspace_id=? AND user_id=?').get(workspaceId,userId) ?? null;
+      return db.prepare('SELECT workspace_id AS workspaceId,user_id AS userId,matter_id AS matterId,started_at AS startedAt,accumulated_minutes AS accumulatedMinutes,accumulated_milliseconds AS accumulatedMilliseconds,paused_at AS pausedAt,state,rate_centavos AS rateCentavos,billable,description,currency FROM active_timers WHERE workspace_id=? AND user_id=?').get(workspaceId,userId) ?? null;
     },
     putActiveTimer(timer) {
-      db.prepare(`INSERT INTO active_timers (workspace_id,user_id,matter_id,started_at,accumulated_minutes,paused_at,state,rate_centavos,billable,description,currency)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(workspace_id,user_id) DO UPDATE SET matter_id=excluded.matter_id,started_at=excluded.started_at,accumulated_minutes=excluded.accumulated_minutes,paused_at=excluded.paused_at,state=excluded.state,rate_centavos=excluded.rate_centavos,billable=excluded.billable,description=excluded.description,currency=excluded.currency`).run(timer.workspaceId,timer.userId,timer.matterId,timer.startedAt,timer.accumulatedMinutes,timer.pausedAt,timer.state,timer.rateCentavos,timer.billable?1:0,timer.description,timer.currency);
+      db.prepare(`INSERT INTO active_timers (workspace_id,user_id,matter_id,started_at,accumulated_minutes,accumulated_milliseconds,paused_at,state,rate_centavos,billable,description,currency)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(workspace_id,user_id) DO UPDATE SET matter_id=excluded.matter_id,started_at=excluded.started_at,accumulated_minutes=excluded.accumulated_minutes,accumulated_milliseconds=excluded.accumulated_milliseconds,paused_at=excluded.paused_at,state=excluded.state,rate_centavos=excluded.rate_centavos,billable=excluded.billable,description=excluded.description,currency=excluded.currency`).run(timer.workspaceId,timer.userId,timer.matterId,timer.startedAt,timer.accumulatedMinutes,timer.accumulatedMilliseconds??timer.accumulatedMinutes*60000,timer.pausedAt,timer.state,timer.rateCentavos,timer.billable?1:0,timer.description,timer.currency);
       return timer;
     },
     deleteActiveTimer(workspaceId,userId) {
@@ -288,6 +304,7 @@ export function createStore(dataDir) {
       return db.prepare('SELECT id,document_id AS documentId,text FROM chunks WHERE matter_id=? ORDER BY rowid LIMIT ?').all(matterId,limit);
     },
     close() { db.close(); },
+    ...secure,
   };
 }
 
