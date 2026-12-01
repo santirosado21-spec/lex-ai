@@ -26,10 +26,14 @@ import {agentArgsHash} from './agent-actions.mjs';
 
 export const APPROVAL_INBOX_VERSION = 'approval-inbox-v1';
 const ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
+// Las ediciones de la biblioteca pública se identifican como `${lawId}@<fecha>+<pdfSha16>`.
+const VERSION = /^[A-Za-z0-9][A-Za-z0-9_.:@+-]{0,199}$/;
 const SHA = /^[a-f0-9]{64}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
-const MAX_ITEMS = 200, MAX_INPUT = 2000, MAX_SOURCES = 12;
+// Misma gramática que reminderDueAt() en service.mjs: fecha sola o ISO con Z u offset, segundos opcionales.
+const DUE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+const MAX_ITEMS = 200, MAX_PENDING = 2000, MAX_SOURCES = 12;
 const ACTIONS = {approve:'approved', reject:'rejected', defer:'deferred', request_more_research:'more_research'};
 const TERMINAL = new Set(['approved','rejected','expired']);
 
@@ -42,7 +46,8 @@ const time = (value, code) => {
  if (typeof value !== 'string' || !ISO.test(value)) fail(code);
  const ms = Date.parse(value); if (!Number.isFinite(ms)) fail(code); return ms;
 };
-const validDate = value => typeof value === 'string' && DATE.test(value) && Number.isFinite(Date.parse(`${value}T00:00:00Z`));
+// Calendario real: '2026-02-30' no existe aunque Date.parse lo desborde a marzo.
+const validDate = value => { if (typeof value !== 'string' || !DATE.test(value)) return false; const d = new Date(`${value}T00:00:00Z`); return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === value; };
 const canonical = (value, code) => { try { return canonicalJson(value); } catch { return fail(code); } };
 const library = (fn, args) => { try { return fn(args); } catch { return fail('library_error','Bandeja: la biblioteca local no respondió.'); } };
 
@@ -52,7 +57,7 @@ function citation(raw) {
  if (Object.keys(raw).some(key => !allowed.includes(key))) fail('invalid_source');
  const out = {lawId:id(raw.lawId,'invalid_source'), articleId:id(raw.articleId,'invalid_source'),
   fraction: raw.fraction === undefined || raw.fraction === null ? null : id(raw.fraction,'invalid_source'),
-  versionId:id(raw.versionId,'invalid_source'), versionDate:raw.versionDate, passageSha256:raw.passageSha256};
+  versionId:typeof raw.versionId === 'string' && VERSION.test(raw.versionId) ? raw.versionId : fail('invalid_source'), versionDate:raw.versionDate, passageSha256:raw.passageSha256};
  if (!validDate(out.versionDate) || typeof out.passageSha256 !== 'string' || !SHA.test(out.passageSha256)) fail('invalid_source');
  return out;
 }
@@ -99,7 +104,7 @@ function item(raw, kind, scope, now, libs) {
   time(base.expiresAt,'invalid_item'); // el servicio siempre fija expiresAt
  } else {
   if (typeof raw.title !== 'string' || typeof raw.kind !== 'string') fail('invalid_item');
-  if (raw.dueAt !== null && raw.dueAt !== undefined && !validDate(raw.dueAt) && !(typeof raw.dueAt === 'string' && ISO.test(raw.dueAt))) fail('invalid_item');
+  if (raw.dueAt !== null && raw.dueAt !== undefined && !validDate(raw.dueAt) && !(typeof raw.dueAt === 'string' && DUE.test(raw.dueAt) && validDate(raw.dueAt.slice(0,10)) && Number.isFinite(Date.parse(raw.dueAt)))) fail('invalid_item');
   base = {kind, id:id(raw.id,'invalid_item'), title:raw.title.slice(0,800), status:raw.status === 'proposed' ? 'pending' : String(raw.status),
    expiresAt:null, dueAt:raw.dueAt ?? null, reminderKind:raw.kind,
    legalClaim:raw.kind === 'deadline' || citations.length > 0};
@@ -130,17 +135,20 @@ export function buildApprovalInbox(input) {
  const {scope, proposals=[], reminders=[], now, lookup, latestVersion} = input;
  if (!object(scope) || typeof scope.workspaceId !== 'string' || !ID.test(scope.workspaceId) || typeof scope.matterId !== 'string' || !ID.test(scope.matterId)) fail('invalid_scope');
  if (typeof lookup !== 'function' || (latestVersion !== undefined && typeof latestVersion !== 'function')) fail('invalid_library');
- if (!Array.isArray(proposals) || !Array.isArray(reminders) || proposals.length + reminders.length > MAX_INPUT) fail('capacity');
+ // La historia (decididos, hechos, descartados) no cuenta: sólo los pendientes.
+ if (!Array.isArray(proposals) || !Array.isArray(reminders)) fail('invalid_request');
  const at = time(now,'invalid_now'), libs = {lookup, latestVersion};
  const pending = [...proposals.filter(p => object(p) && p.status === 'pending').map(p => [p,'agent']),
   ...reminders.filter(r => object(r) && r.status === 'proposed').map(r => [r,'reminder'])];
- if (pending.length > MAX_ITEMS) fail('capacity');
- const items = pending.map(([raw, kind]) => item(raw, kind, scope, at, libs));
+ if (pending.length > MAX_PENDING) fail('capacity');
+ const all = pending.map(([raw, kind]) => item(raw, kind, scope, at, libs));
  // Primero lo que se puede decidir; luego lo que vence antes (por instante, no por texto); desempate por id.
  const due = i => i.expiresAt ? Date.parse(i.expiresAt) : i.dueAt ? Date.parse(i.dueAt.length === 10 ? `${i.dueAt}T23:59:59Z` : i.dueAt) : Infinity;
- items.sort((a,b) => Number(b.canApprove) - Number(a.canApprove) || due(a) - due(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
- return {version:APPROVAL_INBOX_VERSION, scope:{workspaceId:scope.workspaceId, matterId:scope.matterId}, items,
-  counts:{total:items.length, ready:items.filter(i => i.canApprove).length, blocked:items.filter(i => !i.canApprove).length}};
+ all.sort((a,b) => Number(b.canApprove) - Number(a.canApprove) || due(a) - due(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+ // Más de MAX_ITEMS pendientes: se muestran los primeros (aprobables y más urgentes) y se avisa cuántos quedan fuera.
+ const items = all.slice(0, MAX_ITEMS);
+ return {version:APPROVAL_INBOX_VERSION, scope:{workspaceId:scope.workspaceId, matterId:scope.matterId}, items, truncated:all.length - items.length,
+  counts:{total:all.length, shown:items.length, ready:all.filter(i => i.canApprove).length, blocked:all.filter(i => !i.canApprove).length}};
 }
 
 /**

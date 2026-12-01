@@ -26,6 +26,8 @@ import {createReplyDrafts} from './reply-drafts.mjs';
 import {createLocalEmail} from './local-email.mjs';
 import {createProactiveDrafts} from './proactive-drafts.mjs';
 import {createStateLibrary} from './state-library.mjs';
+import {buildApprovalInbox} from './approval-inbox.mjs';
+import {createInboxLibrary} from './approval-inbox-library.mjs';
 
 const now=()=>new Date().toISOString();
 const identifier=v=>typeof v==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(v);
@@ -447,6 +449,12 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
       }
       case 'reminder.list': {
         return listReminders(p);
+      }
+      case 'approval.inbox': {
+        // Sólo lectura: arma la bandeja «Por aprobar» de un asunto. Decidir sigue en agent.approve/reject y reminder.update.
+        reminderFields(p,['matterId']);const m=matter(p.matterId);
+        return buildApprovalInbox({scope:{workspaceId:m.workspaceId,matterId:m.id},proposals:store.listAgentProposals(m.workspaceId,m.id),
+          reminders:store.listReminders(m.workspaceId,m.id),now:plannerNow().toISOString(),...createInboxLibrary({publicLibrary})});
       }
       case 'reminder.update': {
         reminderFields(p,['matterId','reminderId','status']);

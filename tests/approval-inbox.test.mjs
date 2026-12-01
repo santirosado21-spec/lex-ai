@@ -29,7 +29,8 @@ test('unifica propuestas pendientes y recordatorios propuestos con fuentes verif
  const inbox = build({proposals:[proposal(), proposal({id:'prop-done', status:'approved'})], reminders:[reminder(), reminder({id:'rem-ok', status:'approved'})]});
  assert.equal(inbox.version, APPROVAL_INBOX_VERSION);
  assert.deepEqual(inbox.items.map(i => i.id).sort(), ['prop-1','rem-1']);
- assert.deepEqual(inbox.counts, {total:2, ready:2, blocked:0});
+ assert.deepEqual(inbox.counts, {total:2, shown:2, ready:2, blocked:0});
+ assert.equal(inbox.truncated, 0);
  for (const item of inbox.items) {
   assert.equal(item.canApprove, true);
   assert.equal(item.sources[0].status, 'verified');
@@ -59,7 +60,7 @@ test('texto de fuente cambiado, fuente ausente o versión posterior bloquean la 
  assert.equal(by['rem-1'].sources[0].status, 'superseded');
  assert.equal(by['rem-1'].sources[0].latestVersionId, 'v2026-06-01');
  assert.match(by['rem-1'].blockers.join(' '), /confirma vigencia/);
- assert.deepEqual(inbox.counts, {total:3, ready:0, blocked:3});
+ assert.deepEqual(inbox.counts, {total:3, shown:3, ready:0, blocked:3});
 });
 
 test('una propuesta vencida no se aprueba ni se decide', () => {
@@ -119,9 +120,16 @@ test('entradas inválidas fallan cerradas', () => {
  assert.throws(() => build({proposals:[proposal({expiresAt:null})]}), e => e.code === 'invalid_item');
  assert.throws(() => build({lookup:() => { throw new Error('io'); }}), e => e.code === 'library_error');
  assert.equal(decide(build().items[0], null).error, 'invalid_action');
- assert.throws(() => build({proposals:Array.from({length:201}, (_, i) => proposal({id:`p${i}`}))}), e => e.code === 'capacity');
- // Los ya decididos no cuentan contra el tope de pendientes.
- assert.equal(build({proposals:Array.from({length:201}, (_, i) => proposal({id:`p${i}`, status:'approved'}))}).counts.total, 1);
+ // Más de 200 pendientes: no tumba la bandeja; muestra 200 y avisa cuántos quedan fuera.
+ const many = build({proposals:Array.from({length:201}, (_, i) => proposal({id:`p${i}`}))});
+ assert.equal(many.items.length, 200);
+ assert.equal(many.truncated, 2);
+ assert.equal(many.counts.total, 202);
+ // La historia (decididos) no cuenta contra ningún tope.
+ assert.equal(build({proposals:Array.from({length:2500}, (_, i) => proposal({id:`p${i}`, status:'approved'}))}).counts.total, 1);
+ assert.throws(() => build({proposals:Array.from({length:2001}, (_, i) => proposal({id:`p${i}`}))}), e => e.code === 'capacity');
+ assert.throws(() => build({reminders:[reminder({dueAt:'2026-02-30'})]}), e => e.code === 'invalid_item');
+ assert.throws(() => build({reminders:[reminder({dueAt:'2026-02-30T10:00Z'})]}), e => e.code === 'invalid_item');
 });
 
 test('orden: primero lo aprobable, luego lo que vence antes', () => {
