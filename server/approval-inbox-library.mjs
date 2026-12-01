@@ -8,6 +8,7 @@
 //  - Las fracciones se reconocen sólo como numerales romanos estrictos al inicio de línea ("II.", "II.-")
 //    y en secuencia desde I; si el texto no las muestra así, la fracción citada queda sin verificar (bloquea).
 import {createHash} from 'node:crypto';
+import {passageSha256} from './approval-inbox.mjs';
 
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 // Numeral romano estricto (1..3999, sin vacío) al inicio de línea, seguido de «.», «.-» o «.–» y un espacio.
@@ -40,4 +41,22 @@ export function createInboxLibrary({publicLibrary} = {}) {
   return {text:source.text, title:typeof source.title === 'string' ? source.title : null, fractions:fractionsOf(source.text)};
  };
  return {lookup};
+}
+
+// Un modelo no puede calcular hashes: cita por el id de la fuente que recuperó ('PUB-…') y el servidor
+// completa la cita exacta desde la biblioteca local (ley, edición, fecha de la edición y hash del pasaje).
+const SOURCE_ID = /^PUB-[a-f0-9]{64}$/;
+const VERSION_DATE = /^(.+)@(\d{4}-\d{2}-\d{2})\+[a-f0-9]{16}$/;
+export function resolveSourceCitation(publicLibrary, ref) {
+ const fail = message => { throw new Error(message); };
+ if (!ref || typeof ref !== 'object' || Array.isArray(ref) || Object.keys(ref).some(k => k !== 'sourceId' && k !== 'fraction') || typeof ref.sourceId !== 'string' || !SOURCE_ID.test(ref.sourceId)) fail('Cita por fuente inválida.');
+ if (ref.fraction !== undefined && ref.fraction !== null && (typeof ref.fraction !== 'string' || !/^[IVXLCDM]{1,12}$/.test(ref.fraction))) fail('Cita por fuente inválida.');
+ let source = null;
+ try { source = publicLibrary?.getSource?.(ref.sourceId) ?? null; } catch { source = null; }
+ if (!source || source.id !== ref.sourceId || typeof source.text !== 'string' || typeof source.lawId !== 'string' || typeof source.version !== 'string' || typeof source.article !== 'string') fail('La fuente citada no está en la biblioteca local.');
+ const match = VERSION_DATE.exec(source.version);
+ if (!match || match[1] !== source.lawId) fail('La fuente citada no tiene una edición fechada.');
+ const fraction = ref.fraction ?? null;
+ if (fraction !== null && !fractionsOf(source.text).includes(fraction)) fail('La fracción citada no consta en el artículo de la biblioteca local.');
+ return {lawId:source.lawId, articleId:source.article, fraction, versionId:source.version, versionDate:match[2], passageSha256:passageSha256(source.text)};
 }

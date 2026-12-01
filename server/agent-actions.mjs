@@ -49,7 +49,16 @@ export function validateAgentRequest(request) {
   const {matterId,action,args,origin}=request;
   // Fundamento opcional: citas exactas a la biblioteca local (ley, artículo, fracción, versión y hash del pasaje).
   let citations=[];
-  if(request.citations!==undefined){try{citations=validateCitations(request.citations);}catch{throw new Error('Citas de la propuesta inválidas.');}}
+  // Cada cita es exacta (con hash) o una referencia {sourceId, fraction?} que el servicio resuelve contra la biblioteca local.
+  if(request.citations!==undefined){
+    const list=request.citations;
+    if(!Array.isArray(list)||!list.length||list.length>12)throw new Error('Citas de la propuesta inválidas.');
+    const isRef=c=>isObject(c)&&Object.hasOwn(c,'sourceId');
+    for(const c of list)if(isRef(c)&&(Object.keys(c).some(k=>k!=='sourceId'&&k!=='fraction')||typeof c.sourceId!=='string'||!/^PUB-[a-f0-9]{64}$/.test(c.sourceId)||(c.fraction!==undefined&&c.fraction!==null&&(typeof c.fraction!=='string'||!/^[IVXLCDM]{1,12}$/.test(c.fraction)))))throw new Error('Citas de la propuesta inválidas.');
+    const exact=list.filter(c=>!isRef(c));
+    if(exact.length){try{validateCitations(exact);}catch{throw new Error('Citas de la propuesta inválidas.');}}
+    citations=list.map(c=>isRef(c)?{sourceId:c.sourceId,...(c.fraction!=null?{fraction:c.fraction}:{})}:validateCitations([c])[0]);
+  }
   if(typeof action!=='string'||!Object.hasOwn(AGENT_ACTIONS,action))throw new Error('Acción de agente no registrada.');
   if(origin!=='user'&&origin!=='agent')throw new Error('Origen de propuesta inválido.');
   const definition=exactArgs(action,args);
