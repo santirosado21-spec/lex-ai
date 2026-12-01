@@ -97,3 +97,57 @@ test('la bandeja acepta la misma gramática de fecha que reminderDueAt', () => {
   reminders:[r('2026-02-01'), r('2026-02-01T10:00Z'), r('2026-02-01T10:00:30-06:00')]});
  assert.equal(inbox.counts.total, 3);
 });
+
+test('approval.decide reconstruye la vista: huella vieja, plazo sin fuente y entradas inválidas se rechazan', async t => {
+ const {service, a, b} = await fixture(t);
+ const plazo = await propose(service, a.id, {kind:'deadline', title:'Plazo ficticio', dueAt:'2026-01-20'});
+ const seg = await propose(service, a.id, {kind:'followup', title:'Seguimiento ficticio'});
+ const inbox = await service.dispatch('approval.inbox', {matterId:a.id});
+ const fp = id => inbox.items.find(i => i.id === id).fingerprint;
+ const decideIt = over => service.dispatch('approval.decide', {matterId:a.id, kind:'agent', itemId:seg.id, action:'approve', fingerprint:fp(seg.id), ...over});
+ await assert.rejects(decideIt({itemId:plazo.id, fingerprint:fp(plazo.id)}), /fuente verificable/);
+ await assert.rejects(decideIt({fingerprint:'0'.repeat(64)}), /cambió desde que lo viste/);
+ await assert.rejects(decideIt({action:'execute'}), /inválida/);
+ await assert.rejects(decideIt({kind:'reminder'}), /ya no está en la bandeja/);
+ await assert.rejects(decideIt({matterId:b.id}), /ya no está en la bandeja/); // otro asunto: no se encuentra
+ await assert.rejects(decideIt({extra:1}), /no admitido/);
+ // Nada de lo anterior cambió estado.
+ assert.equal((await service.dispatch('agent.pending', {matterId:a.id})).length, 2);
+ const ok = await decideIt({});
+ assert.equal(ok.decision, 'approved');
+ assert.equal(ok.result.status, 'approved');
+ const created = await service.dispatch('reminder.list', {matterId:a.id});
+ assert.ok(created.some(r => r.title === 'Seguimiento ficticio'));
+ // Una vez decidido ya no aparece; repetir la decisión falla cerrado.
+ assert.deepEqual((await service.dispatch('approval.inbox', {matterId:a.id})).items.map(i => i.id), [plazo.id]);
+ await assert.rejects(decideIt({}), /ya no está en la bandeja/);
+ // Rechazar un plazo bloqueado sí se permite (no requiere fuente).
+ const r = await service.dispatch('approval.decide', {matterId:a.id, kind:'agent', itemId:plazo.id, action:'reject', fingerprint:fp(plazo.id)});
+ assert.equal(r.decision, 'rejected');
+ assert.equal((await service.dispatch('approval.inbox', {matterId:a.id})).items.length, 0);
+});
+
+test('approval.decide sobre recordatorios propuestos por el planificador', async t => {
+ const {service, a} = await fixture(t);
+ await service.dispatch('reminder.create', {matterId:a.id, kind:'deadline', title:'Contestación ficticia', dueAt:'2026-01-03'});
+ await service.dispatch('planner.propose', {matterId:a.id});
+ const inbox = await service.dispatch('approval.inbox', {matterId:a.id});
+ const reminders = inbox.items.filter(i => i.kind === 'reminder');
+ assert.ok(reminders.length > 0, 'el planificador debe proponer al menos un recordatorio');
+ assert.ok(reminders.every(i => i.canApprove), 'los seguimientos del planificador no afirman fundamento');
+ for (const item of reminders) {
+  const action = reminders.indexOf(item) % 2 ? 'reject' : 'approve';
+  const res = await service.dispatch('approval.decide', {matterId:a.id, kind:'reminder', itemId:item.id, action, fingerprint:item.fingerprint});
+  assert.equal(res.result.status, action === 'approve' ? 'approved' : 'dismissed');
+ }
+ assert.equal((await service.dispatch('approval.inbox', {matterId:a.id})).items.filter(i => i.kind === 'reminder').length, 0);
+});
+
+test('approval.decide informa lo que realmente quedó si otra decisión gana la carrera', async t => {
+ const {service, a} = await fixture(t);
+ const seg = await propose(service, a.id, {kind:'followup', title:'Carrera ficticia'});
+ const item = (await service.dispatch('approval.inbox', {matterId:a.id})).items[0];
+ // Simula que otra decisión llegó primero por la vía directa existente.
+ await service.dispatch('agent.reject', {proposalId:seg.id});
+ await assert.rejects(service.dispatch('approval.decide', {matterId:a.id, kind:'agent', itemId:seg.id, action:'approve', fingerprint:item.fingerprint}), /ya no está en la bandeja/);
+});
