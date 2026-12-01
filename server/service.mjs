@@ -471,6 +471,9 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
         const result=p.kind==='agent'
           ?await dispatch(p.action==='approve'?'agent.approve':'agent.reject',{proposalId:item.id})
           :await dispatch('reminder.update',{matterId:m.id,reminderId:item.id,status:p.action==='approve'?'approved':'dismissed'});
+        // La respuesta refleja lo que REALMENTE quedó, no lo que se pidió: si otra decisión ganó la carrera, se informa.
+        const expected=p.kind==='agent'?verdict.status:(p.action==='approve'?'approved':'dismissed');
+        if(result?.status!==expected)throw new Error('Otra decisión se registró primero: vuelve a revisar la bandeja.');
         return {decision:verdict.status,result};
       }
       case 'reminder.update': {

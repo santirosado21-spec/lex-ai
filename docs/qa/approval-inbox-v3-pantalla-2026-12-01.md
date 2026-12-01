@@ -18,11 +18,22 @@ Rama apilada sobre #43. Sólo datos ficticios.
 
 ## Evidencia
 
-- `node --test tests/approval-inbox-ui.test.mjs tests/approval-inbox-service.test.mjs tests/approval-inbox.test.mjs tests/agent-actions.test.mjs`: **29/29** en Linux, Node 22, con Chromium headless.
+- `node --test tests/approval-inbox-ui.test.mjs tests/approval-inbox-service.test.mjs tests/approval-inbox.test.mjs tests/agent-actions.test.mjs`: **30/30** en Linux, Node 22, con Chromium headless.
   - UI: render con fuentes y bloqueos, «Aprobar» deshabilitado si está bloqueado, envío de la huella vista y recarga tras decidir, cero errores de página.
   - Servicio: huella vieja, plazo sin fuente, acción inválida, otro asunto y campos extra se rechazan sin mutar; aprobar crea el recordatorio; repetir falla cerrado; rechazar un plazo bloqueado funciona; recordatorios del planificador se aprueban o descartan.
 - `tsc --noEmit` y `vite build` OK.
 - No se corrieron la suite completa ni la app Tauri.
+
+## Revisión independiente
+
+1. Subagente Sonnet sobre `ef156f07`: **REVIEW_PASS**, sin P1, con estos hallazgos:
+   - P2: con aprobar y rechazar simultáneos sobre un `document.import`, el servicio respondía `decision:'approved'` aunque el resultado real fuera `rejected`.
+   - P3: un error al recargar se tragaba en silencio; los botones no tenían un nombre accesible por pendiente; faltaban pruebas de rechazo y de error.
+2. Corregido en el HEAD siguiente:
+   - `approval.decide` exige que el resultado delegado coincida con la decisión y, si no, informa que otra decisión ganó;
+   - la pantalla muestra el error de recarga;
+   - los botones llevan `aria-label` con el título y `aria-describedby` con los motivos de bloqueo;
+   - hay una prueba de UI de rechazo con error de servidor.
 
 ## Límites
 

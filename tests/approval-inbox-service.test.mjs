@@ -134,9 +134,20 @@ test('approval.decide sobre recordatorios propuestos por el planificador', async
  const inbox = await service.dispatch('approval.inbox', {matterId:a.id});
  const reminders = inbox.items.filter(i => i.kind === 'reminder');
  assert.ok(reminders.length > 0, 'el planificador debe proponer al menos un recordatorio');
+ assert.ok(reminders.every(i => i.canApprove), 'los seguimientos del planificador no afirman fundamento');
  for (const item of reminders) {
-  const res = await service.dispatch('approval.decide', {matterId:a.id, kind:'reminder', itemId:item.id, action:item.canApprove ? 'approve' : 'reject', fingerprint:item.fingerprint});
-  assert.equal(res.result.status, item.canApprove ? 'approved' : 'dismissed');
+  const action = reminders.indexOf(item) % 2 ? 'reject' : 'approve';
+  const res = await service.dispatch('approval.decide', {matterId:a.id, kind:'reminder', itemId:item.id, action, fingerprint:item.fingerprint});
+  assert.equal(res.result.status, action === 'approve' ? 'approved' : 'dismissed');
  }
  assert.equal((await service.dispatch('approval.inbox', {matterId:a.id})).items.filter(i => i.kind === 'reminder').length, 0);
+});
+
+test('approval.decide informa lo que realmente quedó si otra decisión gana la carrera', async t => {
+ const {service, a} = await fixture(t);
+ const seg = await propose(service, a.id, {kind:'followup', title:'Carrera ficticia'});
+ const item = (await service.dispatch('approval.inbox', {matterId:a.id})).items[0];
+ // Simula que otra decisión llegó primero por la vía directa existente.
+ await service.dispatch('agent.reject', {proposalId:seg.id});
+ await assert.rejects(service.dispatch('approval.decide', {matterId:a.id, kind:'agent', itemId:seg.id, action:'approve', fingerprint:item.fingerprint}), /ya no está en la bandeja/);
 });

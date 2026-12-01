@@ -34,7 +34,7 @@ export default function ApprovalInboxView({matter}:{matter:Matter}) {
     // La huella es la de la vista que tienes enfrente; si el pendiente cambió, el servidor la rechaza.
     try {await api('approval.decide',{matterId:matter.id,kind:item.kind,itemId:item.id,action,fingerprint:item.fingerprint});}
     catch(reason) {setError(reason instanceof Error?reason.message:'No se pudo registrar la decisión.');}
-    finally {try {await reload();} catch {/* el error de recarga se verá al reintentar */} setBusy('');}
+    finally {try {await reload();} catch(reason) {setError(current=>current||(reason instanceof Error?`No se pudo actualizar la bandeja: ${reason.message}`:'No se pudo actualizar la bandeja.'));} setBusy('');}
   }
 
   return <section className="page pending-page approval-inbox-page" aria-labelledby={titleId}>
@@ -52,11 +52,11 @@ export default function ApprovalInboxView({matter}:{matter:Matter}) {
         {item.sources.length?<ul className="approval-sources" aria-label="Fuentes">{item.sources.map(source=><li key={`${source.lawId}-${source.versionId}-${source.articleId}-${source.fraction??''}`}>
           <BookOpen size={13} aria-hidden="true"/> <strong>{source.title??source.lawId}</strong>, art. {source.articleId}{source.fraction?`, fr. ${source.fraction}`:''} · versión del {when(source.versionDate)} · <span data-status={source.status}>{statusLabel[source.status]}</span>
         </li>)}</ul>:item.legalClaim?null:<p>Sin fundamento jurídico declarado.</p>}
-        {item.blockers.length?<ul className="approval-blockers" aria-label="Motivos de bloqueo">{item.blockers.map(blocker=><li key={blocker}><ShieldAlert size={13} aria-hidden="true"/> {blocker}</li>)}</ul>:null}
+        {item.blockers.length?<ul className="approval-blockers" id={`blockers-${item.kind}-${item.id}`} aria-label="Motivos de bloqueo">{item.blockers.map(blocker=><li key={blocker}><ShieldAlert size={13} aria-hidden="true"/> {blocker}</li>)}</ul>:null}
       </div>
       <div className="pending-card-actions">
-        <button className="secondary" type="button" disabled={Boolean(busy)||!item.canApprove} title={item.canApprove?undefined:'Resuelve los motivos de bloqueo antes de aprobar'} onClick={()=>void decide(item,'approve')}><Check size={15}/>{busy===`approve-${item.id}`?'Aprobando…':'Aprobar'}</button>
-        <button className="text-button" type="button" disabled={Boolean(busy)||item.expired} onClick={()=>void decide(item,'reject')}><X size={15}/>{busy===`reject-${item.id}`?'Rechazando…':'Rechazar'}</button>
+        <button className="secondary" type="button" disabled={Boolean(busy)||!item.canApprove} aria-label={`Aprobar: ${item.title}`} aria-describedby={item.canApprove?undefined:`blockers-${item.kind}-${item.id}`} title={item.canApprove?undefined:'Resuelve los motivos de bloqueo antes de aprobar'} onClick={()=>void decide(item,'approve')}><Check size={15}/>{busy===`approve-${item.id}`?'Aprobando…':'Aprobar'}</button>
+        <button className="text-button" type="button" aria-label={`Rechazar: ${item.title}`} disabled={Boolean(busy)||item.expired} onClick={()=>void decide(item,'reject')}><X size={15}/>{busy===`reject-${item.id}`?'Rechazando…':'Rechazar'}</button>
       </div>
     </article>)}</div>:null}
     <p className="pending-legal-note"><ClipboardCheck size={13} aria-hidden="true"/> Una fuente «verificada» sólo confirma que el texto citado coincide con la edición cargada en este equipo; no confirma su vigencia ni sustituye tu revisión.</p>

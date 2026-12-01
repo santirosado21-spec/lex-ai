@@ -39,13 +39,22 @@ test('la bandeja muestra fuentes y bloqueos, deshabilita Aprobar sin fuente y en
   await expect(page.getByText('Fracción no localizada')).toBeVisible();
   await expect(page.getByText('La fracción citada no consta')).toBeVisible();
   const cards = page.locator('article.pending-card');
-  await expect(cards.nth(1).getByRole('button', {name:'Aprobar'})).toBeDisabled();
-  await expect(cards.nth(0).getByRole('button', {name:'Aprobar'})).toBeEnabled();
+  await expect(cards.nth(1).getByRole('button', {name:/^Aprobar/})).toBeDisabled();
+  await expect(cards.nth(0).getByRole('button', {name:/^Aprobar/})).toBeEnabled();
   const dir = path.join(tmpdir(), 'rejon-approval-inbox-ui'); await mkdir(dir, {recursive:true});
   await page.screenshot({path:path.join(dir, 'bandeja.png'), fullPage:true});
-  await cards.nth(0).getByRole('button', {name:'Aprobar'}).click();
+  await cards.nth(0).getByRole('button', {name:/^Aprobar/}).click();
   await expect(page.getByText('0 listos · 1 bloqueados')).toBeVisible();
   assert.deepEqual(decisions, [{matterId:'asunto-ficticio', kind:'agent', itemId:'p-listo', action:'approve', fingerprint:'f'.repeat(64)}]);
+  // Rechazar con error del servidor (huella vieja): se muestra el aviso y la lista se recarga.
+  await page.unroute('**/api');
+  await page.route('**/api', async route => {
+   const {action} = route.request().postDataJSON();
+   if (action === 'approval.decide') { await route.fulfill({status:400, json:{error:'El pendiente cambió desde que lo viste: vuelve a revisarlo.'}}); return; }
+   await route.fulfill({json:{items, truncated:0, counts:{total:items.length, shown:items.length, ready:0, blocked:items.length}}});
+  });
+  await page.getByRole('button', {name:'Rechazar: Contestar demanda ficticia'}).click();
+  await expect(page.getByRole('alert')).toContainText('cambió desde que lo viste');
   assert.deepEqual(errors, []);
  } finally { await browser.close(); await server.close(); }
 });
