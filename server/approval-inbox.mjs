@@ -26,9 +26,13 @@ import {agentArgsHash} from './agent-actions.mjs';
 
 export const APPROVAL_INBOX_VERSION = 'approval-inbox-v1';
 const ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
+// Las ediciones de la biblioteca pública se identifican como `${lawId}@<fecha>+<pdfSha16>`.
+const VERSION = /^[A-Za-z0-9][A-Za-z0-9_.:@+-]{0,199}$/;
 const SHA = /^[a-f0-9]{64}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+// Misma gramática que reminderDueAt() en service.mjs: fecha sola o ISO con Z u offset, segundos opcionales.
+const DUE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
 const MAX_ITEMS = 200, MAX_INPUT = 2000, MAX_SOURCES = 12;
 const ACTIONS = {approve:'approved', reject:'rejected', defer:'deferred', request_more_research:'more_research'};
 const TERMINAL = new Set(['approved','rejected','expired']);
@@ -52,7 +56,7 @@ function citation(raw) {
  if (Object.keys(raw).some(key => !allowed.includes(key))) fail('invalid_source');
  const out = {lawId:id(raw.lawId,'invalid_source'), articleId:id(raw.articleId,'invalid_source'),
   fraction: raw.fraction === undefined || raw.fraction === null ? null : id(raw.fraction,'invalid_source'),
-  versionId:id(raw.versionId,'invalid_source'), versionDate:raw.versionDate, passageSha256:raw.passageSha256};
+  versionId:typeof raw.versionId === 'string' && VERSION.test(raw.versionId) ? raw.versionId : fail('invalid_source'), versionDate:raw.versionDate, passageSha256:raw.passageSha256};
  if (!validDate(out.versionDate) || typeof out.passageSha256 !== 'string' || !SHA.test(out.passageSha256)) fail('invalid_source');
  return out;
 }
@@ -99,7 +103,7 @@ function item(raw, kind, scope, now, libs) {
   time(base.expiresAt,'invalid_item'); // el servicio siempre fija expiresAt
  } else {
   if (typeof raw.title !== 'string' || typeof raw.kind !== 'string') fail('invalid_item');
-  if (raw.dueAt !== null && raw.dueAt !== undefined && !validDate(raw.dueAt) && !(typeof raw.dueAt === 'string' && ISO.test(raw.dueAt))) fail('invalid_item');
+  if (raw.dueAt !== null && raw.dueAt !== undefined && !validDate(raw.dueAt) && !(typeof raw.dueAt === 'string' && DUE.test(raw.dueAt) && Number.isFinite(Date.parse(raw.dueAt)))) fail('invalid_item');
   base = {kind, id:id(raw.id,'invalid_item'), title:raw.title.slice(0,800), status:raw.status === 'proposed' ? 'pending' : String(raw.status),
    expiresAt:null, dueAt:raw.dueAt ?? null, reminderKind:raw.kind,
    legalClaim:raw.kind === 'deadline' || citations.length > 0};
