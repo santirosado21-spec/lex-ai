@@ -359,6 +359,9 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
         agentLog({workspaceId:w.id,matterId:request.matterId,origin:request.origin,action:request.action,argsHash:agentArgsHash(request.args),decision:'auto-allowed'});
         return {status:'completed',action:request.action,result};
       }
+      // Una cita exacta no puede declarar una fecha de edición distinta de la que acredita la biblioteca local.
+      if(request.citations.length&&verifyCitations(request.citations,createInboxLibrary({publicLibrary})).some(source=>source.status==='version_mismatch'))
+        throw new Error('La fecha de edición citada no corresponde a la edición de la biblioteca local.');
       const proposal={id:randomUUID(),workspaceId:w.id,matterId:request.matterId,action:request.action,args:request.args,argsHash:agentArgsHash(request.args),citations:request.citations,origin:request.origin,status:'pending',createdAt,expiresAt,decidedAt:null,result:null};
       store.transaction(()=>{store.createAgentProposal(proposal);agentLog({...proposal,decision:'pending'});});return proposalView(proposal);
     }
