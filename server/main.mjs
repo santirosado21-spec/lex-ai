@@ -21,6 +21,7 @@ import { createCloudDemo } from './cloud-demo.mjs';
 import { publicMonitorStatus } from './public-monitor.mjs';
 import { trainingStatus } from './training-status.mjs';
 import { openPublicLibrary } from './public-library.mjs';
+import { lookupLawArticle } from './law-quick-lookup.mjs';
 import { createLocalFileOpener } from './local-files.mjs';
 import { createOfficeBridge } from './office-bridge.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -123,10 +124,15 @@ export async function startServer({port=0,dataDir=process.env.LEX_DATA_DIR||path
     else if(body.action==='training.status')result=await trainingStatus({monitorDir});
     else if(typeof body.action==='string'&&body.action.startsWith('library.')){
      const p=body.payload??{};if(!p||typeof p!=='object'||Array.isArray(p)||JSON.stringify(p).length>1500)throw new Error('Parámetros de biblioteca inválidos.');
-     const keys=body.action==='library.search'?['query','lawId','jurisdiction','limit','offset']:body.action==='library.source'?['sourceId']:[];if(Object.keys(p).some(k=>!keys.includes(k)))throw new Error('Campo de biblioteca no admitido.');
+     const keys=body.action==='library.search'?['query','lawId','jurisdiction','limit','offset']:body.action==='library.source'?['sourceId']:body.action==='library.article'?['query','lawId','articleId']:[];if(Object.keys(p).some(k=>!keys.includes(k)))throw new Error('Campo de biblioteca no admitido.');
      if(body.action==='library.status')result=publicLibrary?publicLibrary.status():libraryUnavailable;
      else if(body.action==='library.search'){if(!publicLibrary)throw new Error(libraryUnavailable.error||'Biblioteca pública no instalada.');result=publicLibrary.search(p);}
      else if(body.action==='library.source'){if(typeof p.sourceId!=='string'||!/^PUB-[a-f0-9]{64}$/.test(p.sourceId))throw new Error('Identificador de fuente pública inválido.');if(!publicLibrary)throw new Error(libraryUnavailable.error||'Biblioteca pública no instalada.');result=publicLibrary.getSource(p.sourceId);}
+     else if(body.action==='library.article'){
+      // «Ley a la mano»: un artículo exacto por consulta («art. 13 penal») o por ley+artículo (anterior/siguiente).
+      const byQuery=Object.hasOwn(p,'query');if(byQuery===(Object.hasOwn(p,'lawId')||Object.hasOwn(p,'articleId'))||(byQuery&&typeof p.query!=='string')||(!byQuery&&(typeof p.lawId!=='string'||typeof p.articleId!=='string')))throw new Error('Consulta de artículo inválida.');
+      result=lookupLawArticle({publicLibrary,...p});
+     }
      else throw new Error('Acción de biblioteca no admitida.');
     }
     else result=await service.dispatch(body.action,body.payload||{});
