@@ -83,6 +83,13 @@ export async function openPublicLibrary(file){
       const legacyRows=db.prepare("SELECT payload FROM articles INDEXED BY by_law WHERE law_id=? AND json_extract(payload,'$.articleCanonical') IS NULL ORDER BY json_extract(payload,'$.retrievedAt') DESC,id").all(lawId);
       for(const legacy of legacyRows){const payload=JSON.parse(legacy.payload);if(typeof payload.article==='string'&&articleCanonical(payload.article)===canonical)return payload;}
       return null;
+    },articleNeighbors({lawId,sourceId}={}){
+      // Artículo anterior y siguiente de la MISMA ley y MISMA edición en el orden del índice (el del corpus). Sólo lectura.
+      if(typeof lawId!=='string'||!/^MX-FED-[A-Z0-9_-]{1,90}$/.test(lawId)||typeof sourceId!=='string'||!/^PUB-[a-f0-9]{64}$/.test(sourceId))throw new Error('Invalid neighbor reference');
+      const here=db.prepare("SELECT rowid AS r,json_extract(payload,'$.version') AS v FROM articles WHERE id=? AND law_id=?").get(sourceId,lawId);if(!here)return {previous:null,next:null};
+      const pick=row=>{if(!row)return null;const p=JSON.parse(row.payload);return {sourceId:p.id,articleId:p.article};};
+      return {previous:pick(db.prepare("SELECT payload FROM articles WHERE law_id=? AND json_extract(payload,'$.version')=? AND rowid<? ORDER BY rowid DESC LIMIT 1").get(lawId,here.v,here.r)),
+        next:pick(db.prepare("SELECT payload FROM articles WHERE law_id=? AND json_extract(payload,'$.version')=? AND rowid>? ORDER BY rowid ASC LIMIT 1").get(lawId,here.v,here.r))};
     },getSource(id){if(typeof id!=='string'||!/^PUB-[a-f0-9]{64}$/.test(id))throw new Error('Invalid public source ID');const row=db.prepare('SELECT payload FROM articles WHERE id=?').get(id);return row?JSON.parse(row.payload):null;},close(){verifiedReaders.delete(library);db.close();}};
     verifiedReaders.set(library,{digest:manifest.indexSha256,getSource:library.getSource});
     return library;
