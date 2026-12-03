@@ -26,8 +26,8 @@ import {createReplyDrafts} from './reply-drafts.mjs';
 import {createLocalEmail} from './local-email.mjs';
 import {createProactiveDrafts} from './proactive-drafts.mjs';
 import {createStateLibrary} from './state-library.mjs';
-import {buildApprovalInbox,decide as decideApproval,verifyCitations} from './approval-inbox.mjs';
-import {createInboxLibrary} from './approval-inbox-library.mjs';
+import {buildApprovalInbox,decide as decideApproval,verifyCitations,validateCitations} from './approval-inbox.mjs';
+import {createInboxLibrary,resolveSourceCitation} from './approval-inbox-library.mjs';
 
 const now=()=>new Date().toISOString();
 const identifier=v=>typeof v==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(v);
@@ -359,10 +359,16 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
         agentLog({workspaceId:w.id,matterId:request.matterId,origin:request.origin,action:request.action,argsHash:agentArgsHash(request.args),decision:'auto-allowed'});
         return {status:'completed',action:request.action,result};
       }
+      // Resuelve las referencias {sourceId} a citas exactas ANTES de guardar; lo guardado siempre es exacto.
+      let citations=request.citations;
+      if(citations.some(c=>Object.hasOwn(c,'sourceId'))){
+        citations=citations.map(c=>Object.hasOwn(c,'sourceId')?resolveSourceCitation(publicLibrary,c):c);
+        try{citations=validateCitations(citations);}catch{throw new Error('Citas de la propuesta inválidas.');}
+      }
       // Una cita exacta no puede declarar una fecha de edición distinta de la que acredita la biblioteca local.
-      if(request.citations.length&&verifyCitations(request.citations,createInboxLibrary({publicLibrary})).some(source=>source.status==='version_mismatch'))
+      if(citations.length&&verifyCitations(citations,createInboxLibrary({publicLibrary})).some(source=>source.status==='version_mismatch'))
         throw new Error('La fecha de edición citada no corresponde a la edición de la biblioteca local.');
-      const proposal={id:randomUUID(),workspaceId:w.id,matterId:request.matterId,action:request.action,args:request.args,argsHash:agentArgsHash(request.args),citations:request.citations,origin:request.origin,status:'pending',createdAt,expiresAt,decidedAt:null,result:null};
+      const proposal={id:randomUUID(),workspaceId:w.id,matterId:request.matterId,action:request.action,args:request.args,argsHash:agentArgsHash(request.args),citations,origin:request.origin,status:'pending',createdAt,expiresAt,decidedAt:null,result:null};
       store.transaction(()=>{store.createAgentProposal(proposal);agentLog({...proposal,decision:'pending'});});return proposalView(proposal);
     }
     if(action==='agent.pending') {

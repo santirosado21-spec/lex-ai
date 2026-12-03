@@ -86,6 +86,37 @@ test('migración: una base anterior sin la columna de citas sigue funcionando', 
  assert.equal((await second.service.dispatch('approval.inbox', {matterId:a.id})).items[0].canApprove, true);
 });
 
+test('el agente cita por id de fuente y el servidor completa la cita exacta', async t => {
+ const {service, publicLibrary} = await fixture(t);
+ await service.dispatch('workspace.create', {name:'Despacho ficticio', practiceAreas:['civil']});
+ const a = await service.dispatch('matter.create', {title:'A', client:'Cliente ficticio', jurisdiction:'MX-FED'});
+ const sourceId = 'PUB-' + sha(`${VERSION}:art:7`);
+ const base = {matterId:a.id, action:'reminder.create', args:{kind:'deadline', title:'Plazo ficticio', dueAt:'2026-01-20'}, origin:'agent'};
+ const p = await service.dispatch('agent.propose', {...base, citations:[{sourceId, fraction:'II'}]});
+ assert.deepEqual(p.citations, [cite(publicLibrary.state.text)]); // ley, edición, fecha y hash completados por el servidor
+ const item = (await service.dispatch('approval.inbox', {matterId:a.id})).items[0];
+ assert.equal(item.sources[0].status, 'verified');
+ assert.equal(item.canApprove, true);
+ // Referencias que no se pueden resolver se rechazan al proponer y no se guarda nada.
+ await assert.rejects(service.dispatch('agent.propose', {...base, citations:[{sourceId:'PUB-' + 'f'.repeat(64)}]}), /no está en la biblioteca local/);
+ await assert.rejects(service.dispatch('agent.propose', {...base, citations:[{sourceId, fraction:'IV'}]}), /fracción citada no consta/);
+ await assert.rejects(service.dispatch('agent.propose', {...base, citations:[{sourceId, extra:1}]}), /Citas de la propuesta inválidas/);
+ await assert.rejects(service.dispatch('agent.propose', {...base, citations:[{sourceId:'MX-FED-X'}]}), /Citas de la propuesta inválidas/);
+ await assert.rejects(service.dispatch('agent.propose', {...base, citations:[{sourceId}, {sourceId}]}), /Citas de la propuesta inválidas/); // duplicada tras resolver
+ assert.equal((await service.dispatch('agent.pending', {matterId:a.id})).length, 1);
+});
+
+test('sin biblioteca pública, una cita por id de fuente falla cerrado', async t => {
+ const dir = mkdtempSync(join(tmpdir(), 'rejon-citations-nolib-'));
+ const corpusPath = join(dir, 'corpus.json');
+ writeFileSync(corpusPath, JSON.stringify([{id:'MX-CIT', title:'Ley sintética', authority:'Fixture', jurisdiction:'MX-FED', practiceAreas:['civil'], category:'legislation', publishedAt:null, effectiveAt:null, amendedAt:null, version:'test', article:'1', url:'https://www.diputados.gob.mx/test', retrievedAt:'2026-01-01', status:'unknown-currentness', text:law, sha256:sha(law), accessNote:'synthetic'}]));
+ const service = await createService({dataDir:join(dir,'firm'), corpusPath, clock:() => new Date('2026-01-01T12:00:00Z'), inference:{async *generate(){ yield ''; }}});
+ t.after(() => { service.close(); rmSync(dir, {recursive:true, force:true}); });
+ await service.dispatch('workspace.create', {name:'Despacho ficticio', practiceAreas:['civil']});
+ const a = await service.dispatch('matter.create', {title:'A', client:'Cliente ficticio', jurisdiction:'MX-FED'});
+ await assert.rejects(service.dispatch('agent.propose', {matterId:a.id, action:'reminder.create', args:{kind:'followup', title:'x'}, origin:'agent', citations:[{sourceId:'PUB-' + 'a'.repeat(64)}]}), /no está en la biblioteca local/);
+});
+
 test('P2: una cita exacta con fecha de edición discordante se rechaza al proponer y no se aprueba si ya estaba guardada', async t => {
  const {service, publicLibrary, dir} = await fixture(t);
  await service.dispatch('workspace.create', {name:'Despacho ficticio', practiceAreas:['civil']});
