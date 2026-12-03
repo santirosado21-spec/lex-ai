@@ -175,3 +175,28 @@ test('fracción citada que no consta en el artículo bloquea; versión posterior
  assert.equal(undated.sources[0].latestVersionDate, null);
  assert.equal(undated.canApprove, false);
 });
+
+
+test('fecha de edición contradictoria bloquea aunque texto, hash y fracción coincidan', () => {
+ const forged = {...codCite(), versionDate:'1999-12-31'};
+ const item = build({proposals:[proposal({citations:[forged]})], reminders:[]}).items[0];
+ assert.equal(item.sources[0].status, 'edition_date_mismatch');
+ assert.equal(item.canApprove, false);
+ assert.match(item.blockers.join(' '), /fecha declarada.*edición/);
+ assert.equal(decide(item,{action:'approve',fingerprint:item.fingerprint}).error,'blocked');
+ const expected = build({proposals:[proposal({citations:[codCite()]})], reminders:[]}).items[0];
+ assert.equal(expected.sources[0].status,'verified');
+ assert.equal(expected.canApprove,true);
+});
+
+test('fecha de un versionId de biblioteca pública se coteja con la edición identificada', () => {
+ const lawId='MX-FED-SYNTH',versionId='MX-FED-SYNTH@2025-03-15+0123456789abcdef';
+ const text='Artículo 7. Texto ficticio.\\nI. Fundamento de prueba.';
+ const citation={lawId,articleId:'7',fraction:null,versionId,versionDate:'1999-12-31',passageSha256:passageSha256(text)};
+ const libs={lookup:()=>({text, title:'Norma ficticia',fractions:['I']})};
+ const item=build({proposals:[],reminders:[reminder({citations:[citation]})],...libs}).items[0];
+ assert.equal(item.sources[0].status,'edition_date_mismatch');
+ assert.equal(item.canApprove,false);
+ const corrected=build({proposals:[],reminders:[reminder({citations:[{...citation,versionDate:'2025-03-15'}]})],...libs}).items[0];
+ assert.equal(corrected.sources[0].status,'verified');
+});

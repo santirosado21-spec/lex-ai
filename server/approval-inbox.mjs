@@ -48,6 +48,22 @@ const time = (value, code) => {
 };
 // Calendario real: '2026-02-30' no existe aunque Date.parse lo desborde a marzo.
 const validDate = value => { if (typeof value !== 'string' || !DATE.test(value)) return false; const d = new Date(`${value}T00:00:00Z`); return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === value; };
+
+/**
+ * Vincula la fecha citada con la identidad de la edición; una fecha sintácticamente
+ * válida por sí sola no prueba que sea la fecha de esta fuente.
+ * La biblioteca pública usa LAW@YYYY-MM-DD+pdfSha16. Se conserva vYYYY-MM-DD
+ * únicamente para los fixtures históricos del núcleo puro.
+ * No determina vigencia jurídica ni fecha de entrada en vigor.
+ */
+export function citationDateMatchesEdition(source) {
+ if (!object(source) || typeof source.lawId !== 'string' || typeof source.versionId !== 'string' || !validDate(source.versionDate)) return false;
+ const prefix = `${source.lawId}@`;
+ const published = source.versionId.startsWith(prefix)
+  ? /^(\d{4}-\d{2}-\d{2})\+[a-f0-9]{16}$/.exec(source.versionId.slice(prefix.length))
+  : /^v(\d{4}-\d{2}-\d{2})$/.exec(source.versionId);
+ return Boolean(published && validDate(published[1]) && published[1] === source.versionDate);
+}
 const canonical = (value, code) => { try { return canonicalJson(value); } catch { return fail(code); } };
 const library = (fn, args) => { try { return fn(args); } catch { return fail('library_error','Bandeja: la biblioteca local no respondió.'); } };
 
@@ -71,6 +87,7 @@ function verify(source, {lookup, latestVersion}) {
  const found = library(lookup, {lawId:source.lawId, versionId:source.versionId, articleId:source.articleId, fraction:source.fraction});
  if (!object(found) || typeof found.text !== 'string') return {...source, title:null, status:'missing'};
  const title = typeof found.title === 'string' ? found.title.slice(0,200) : null;
+ if (!citationDateMatchesEdition(source)) return {...source, title, status:'edition_date_mismatch'};
  if (passageSha256(found.text) !== source.passageSha256) return {...source, title, status:'changed'};
  if (source.fraction !== null && !(Array.isArray(found.fractions) && found.fractions.includes(source.fraction)))
   return {...source, title, status:'fraction_unverified'};
@@ -97,7 +114,7 @@ export function verifyCitations(list, libs) {
  return validateCitations(list).map(source => verify(source, libs));
 }
 
-const BLOCKS = {missing:'Fuente no encontrada en la biblioteca local.', changed:'El texto de la fuente cambió desde que se propuso.',
+const BLOCKS = {missing:'Fuente no encontrada en la biblioteca local.', edition_date_mismatch:'La fecha declarada no corresponde a la edición identificada de la fuente.', changed:'El texto de la fuente cambió desde que se propuso.',
  fraction_unverified:'La fracción citada no consta en el artículo de la biblioteca local.',
  superseded:'Hay una versión posterior (o sin fecha) del instrumento: confirma vigencia antes de aprobar.'};
 

@@ -116,3 +116,37 @@ test('sin biblioteca pública, una cita por id de fuente falla cerrado', async t
  const a = await service.dispatch('matter.create', {title:'A', client:'Cliente ficticio', jurisdiction:'MX-FED'});
  await assert.rejects(service.dispatch('agent.propose', {matterId:a.id, action:'reminder.create', args:{kind:'followup', title:'x'}, origin:'agent', citations:[{sourceId:'PUB-' + 'a'.repeat(64)}]}), /no está en la biblioteca local/);
 });
+
+
+test('agent.propose rechaza fecha inventada en cita exacta, antes de guardarla', async t => {
+ const {service,publicLibrary}=await fixture(t);
+ await service.dispatch('workspace.create',{name:'Despacho sintético',practiceAreas:['civil']});
+ const m=await service.dispatch('matter.create',{title:'Asunto ficticio',client:'Ejemplo',jurisdiction:'MX-FED'});
+ const request={matterId:m.id,action:'reminder.create',args:{kind:'deadline',title:'Plazo ficticio',dueAt:'2026-01-20'},origin:'agent'};
+ const wrong={...cite(publicLibrary.state.text),versionDate:'1999-12-31'};
+ await assert.rejects(service.dispatch('agent.propose',{...request,citations:[wrong]}),/fecha citada no coincide/);
+ assert.equal((await service.dispatch('agent.pending',{matterId:m.id})).length,0);
+ const good=await service.dispatch('agent.propose',{...request,citations:[cite(publicLibrary.state.text)]});
+ assert.equal(good.citations[0].versionDate,'2025-03-15');
+});
+
+test('la aprobación directa y la bandeja bloquean una cita heredada con fecha manipulada',async t => {
+ const {service,publicLibrary,dir}=await fixture(t);
+ await service.dispatch('workspace.create',{name:'Despacho ficticio',practiceAreas:['civil']});
+ const m=await service.dispatch('matter.create',{title:'Asunto ficticio',client:'Ejemplo',jurisdiction:'MX-FED'});
+ const source=cite(publicLibrary.state.text);
+ const proposed=await service.dispatch('agent.propose',{matterId:m.id,action:'reminder.create',
+  args:{kind:'deadline',title:'Plazo simulado',dueAt:'2026-01-20'},origin:'agent',citations:[source]});
+ // Simula una fila creada antes del guard nuevo, con sólo la fecha alterada.
+ const db=new DatabaseSync(join(dir,'firm','lex.sqlite'));
+ try {db.prepare('UPDATE agent_action_proposals SET citations_json=? WHERE id=?')
+  .run(JSON.stringify([{...source,versionDate:'1999-12-31'}]),proposed.id);}
+ finally {db.close();}
+ const item=(await service.dispatch('approval.inbox',{matterId:m.id})).items[0];
+ assert.equal(item.sources[0].status,'edition_date_mismatch');
+ assert.equal(item.canApprove,false);
+ await assert.rejects(service.dispatch('agent.approve',{proposalId:proposed.id}),/ya no se puede verificar/);
+ const pending=await service.dispatch('agent.pending',{matterId:m.id});
+ assert.deepEqual(pending.map(x=>x.status),['pending']);
+ assert.equal((await service.dispatch('reminder.list',{matterId:m.id})).length,0);
+});
