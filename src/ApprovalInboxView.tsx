@@ -2,12 +2,12 @@ import {BookOpen, CalendarDays, Check, ClipboardCheck, ShieldAlert, X} from 'luc
 import {useEffect, useId, useState} from 'react';
 import {api, type Matter} from './api';
 
-type SourceStatus = 'verified'|'changed'|'missing'|'fraction_unverified'|'superseded';
+type SourceStatus = 'verified'|'changed'|'missing'|'fraction_unverified'|'superseded'|'version_mismatch'|'version_unverified';
 interface InboxSource {lawId:string; articleId:string; fraction:string|null; versionId:string; versionDate:string; title:string|null; status:SourceStatus; latestVersionDate?:string|null}
 interface InboxItem {kind:'agent'|'reminder'; id:string; action?:string; title:string; status:string; expiresAt:string|null; dueAt?:string|null; legalClaim:boolean; expired:boolean; sources:InboxSource[]; canApprove:boolean; blockers:string[]; fingerprint:string}
 interface Inbox {items:InboxItem[]; truncated:number; counts:{total:number; shown:number; ready:number; blocked:number}}
 
-const statusLabel:Record<SourceStatus,string>={verified:'Verificada en la biblioteca local',changed:'El texto cambió',missing:'No encontrada en la biblioteca local',fraction_unverified:'Fracción no localizada',superseded:'Hay una versión posterior'};
+const statusLabel:Record<SourceStatus,string>={verified:'Verificada en la biblioteca local',changed:'El texto cambió',missing:'No encontrada en la biblioteca local',fraction_unverified:'Fracción no localizada',superseded:'Hay una versión posterior',version_mismatch:'La fecha de edición no coincide',version_unverified:'Edición sin fecha acreditada'};
 const kindLabel={agent:'Propuesta del agente',reminder:'Recordatorio propuesto'};
 const actionLabel:Record<string,string>={'reminder.create':'Crear recordatorio','document.import':'Importar documento','matter.create':'Crear asunto','answer.export':'Exportar respuesta','planner.propose':'Proponer seguimientos'};
 const when=(value?:string|null)=>value?new Intl.DateTimeFormat('es-MX',{dateStyle:'medium'}).format(new Date(value.length===10?`${value}T12:00:00`:value)):null;
