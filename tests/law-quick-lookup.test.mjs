@@ -49,6 +49,29 @@ test('no adivina: sin ley pide la ley; un código local no cargado no cae al fed
  assert.equal(parseLawQuery('13 penal', null).reason, 'unavailable');
 });
 
+test('revisión independiente de #58: nunca cae a otra ley ni a otro artículo en silencio', () => {
+ // P1: códigos y constituciones locales, con nombre de estado o abreviatura.
+ for (const q of ['art 13 codigo penal de jalisco', 'art 13 codigo penal de puebla', 'art 1916 codigo civil de nuevo leon', 'art 13 penal tamaulipas',
+  'art 13 codigo civil edomex', 'art 13 codigo penal nl', 'art 13 codigo civil estado de mexico', 'art 13 codigo civil d.f.', 'art 13 penal cd. mx',
+  'art 13 civil dist federal', 'art 13 constitucion de la cdmx', 'art 13 constitucion politica del estado de jalisco', 'art 13 constitucion local',
+  'art 4 constitucion politica de la ciudad de mexico', 'art 2 código civil de yucatán'])
+  assert.equal(parse(q)[2], 'local_not_loaded', q);
+ // P1: procesal civil no cae al civil sustantivo.
+ for (const q of ['art 13 codigo de procedimientos civiles', 'art 13 procedimientos civiles', 'art 13 codigo procesal civil', 'art 13 civil procedimientos'])
+  assert.equal(parse(q)[2], 'ambiguous_law', q);
+ assert.deepEqual(parse('art 13 código federal de procedimientos civiles').slice(0, 2), ['MX-FED-CFPC', '13']);
+ assert.deepEqual(parse('art 13 código nacional de procedimientos civiles y familiares').slice(0, 2), ['MX-FED-CNPCF', '13']);
+ // P2: conjunciones, rangos, varios artículos y números largos.
+ for (const q of ['art 17 a 20 cff', 'art 5 a 7 lft', 'art 14 y 16 constitucional', 'art 5 o 6 constitucional', 'art. 13 y 14 penal', 'art 13 14 penal', 'art 13 cpf y 14 cff'])
+  assert.equal(parse(q)[2], 'ambiguous_article', q);
+ assert.equal(parse('art 1234567 penal')[1], null);
+ assert.deepEqual(parse('art 17-a cff').slice(0, 2), ['MX-FED-CFF', '17-A']);
+ assert.deepEqual(parse('art 17a cff').slice(0, 2), ['MX-FED-CFF', '17-A']);
+ // Títulos federales que mencionan el Distrito Federal o «Estados Unidos Mexicanos» siguen siendo federales.
+ assert.deepEqual(parse('art 1 constitución política de los estados unidos mexicanos').slice(0, 2), ['MX-FED-CPEUM', '1']);
+ assert.deepEqual(parse('artículo 2 del estatuto de gobierno del distrito federal').slice(0, 2), ['MX-FED-10', '2']);
+});
+
 // Biblioteca pública REAL (mismo pipeline SQLite) con textos ficticios para dos códigos.
 const hash = s => createHash('sha256').update(s).digest('hex');
 function row(lawId, title, articleId, body) {

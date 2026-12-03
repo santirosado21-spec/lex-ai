@@ -29,6 +29,12 @@ La ley se reconoce por cuatro vías: el título oficial completo de cualquiera d
 - Un código local que no está cargado («penal de la CDMX») se dice claramente y **no** se sustituye por el federal.
 - Una cifra dentro de una frase («plazo de 300 días») no se toma como artículo.
 
+**Correcciones tras la revisión independiente de `28260a8c` (FAIL, dos P1)**
+- **P1.** Se reconocen los 32 estados y sus abreviaturas (incluidas «nl», «edomex», «d.f.», «cd. mx» y «dist federal»), y también las constituciones locales. Todos dan «código local no cargado» y nunca la ley federal.
+- **P1.** «Procedimientos civiles» y «procesal civil» sin precisar dan «varios códigos con ese nombre»; ya no caen al Código Civil Federal.
+- **P2.** Conjunciones, rangos y varios artículos («17 a 20», «14 y 16», «13 cpf y 14 cff») dan «pediste varios artículos». Un número de más de 6 cifras ya no se trunca. «17-A» con guion se conserva.
+- **P3.** Anterior y siguiente se limitan a la misma edición. Esc no cierra el artículo si estás en un diálogo, y descarta la respuesta en vuelo. «Copiar con cita» incluye la URL oficial y «Vigencia no verificada».
+
 **Origen.** Retoma la idea del buscador de «ley vigente» de Córdelius (su pestañita para clase). El código se escribió desde cero sobre la biblioteca pública de Rejon. No hay red, no escribe nada y no usa modelo.
 
 **Cambios**

@@ -44,9 +44,18 @@ const GENERIC = [
  [/\bpenal(?:es)?\b/, 'CPF'],
  [/\bfiscal(?:es)?\b/, 'CFF'],
 ];
-// Una referencia LOCAL explícita a un código que no está cargado: se dice, no se cae al federal.
-const LOCAL = /\b(?:cdmx|ciudad de mexico|distrito federal|df|local|estatal|del estado)\b/;
-const STOP = new Set('art arts articulo articulos del de la el los las ley codigo y en que'.split(' '));
+// Una referencia LOCAL (CDMX, un estado, «local») a un código que no está cargado: se dice, nunca se cae al
+// federal. Revisión independiente de #58, P1: los 32 nombres y abreviaturas, no sólo «cdmx» o «local».
+const STATES = ['aguascalientes', 'baja california sur', 'baja california', 'bcs', 'campeche', 'chiapas', 'chihuahua', 'coahuila', 'colima', 'durango',
+ 'guanajuato', 'guerrero', 'hidalgo', 'jalisco', 'estado de mexico', 'edo de mexico', 'edomex', 'edo mex', 'michoacan', 'morelos', 'nayarit', 'nuevo leon', 'nl',
+ 'oaxaca', 'puebla', 'queretaro', 'quintana roo', 'san luis potosi', 'slp', 'sinaloa', 'sonora', 'tabasco', 'tamaulipas', 'tlaxcala', 'veracruz', 'yucatan', 'zacatecas'];
+const LOCAL = new RegExp(`\\b(?:cdmx|cd mx|ciudad de mexico|distrito federal|dist federal|d f|df|local(?:es)?|estatal(?:es)?|del estado|${STATES.join('|')})\\b`);
+// Nombres que no distinguen entre varios códigos (federal, nacional, locales): se pide precisar, no se adivina.
+const AMBIGUOUS = /\b(?:codigo (?:de )?procedimientos civiles|codigo procesal civil|procedimientos civiles|procesal civil|civil(?:es)? procedimientos)\b/;
+const STOP = new Set('art arts articulo articulos del de la el los las ley codigo y o e u a en que'.split(' '));
+// Tras el número: letra unida con guion o pegada («17-H», «17h»); separada por espacio sólo si no es una
+// conjunción o vocal («17 h» sí; «17 a 20», «14 y 16», «5 o 6» no). Luego sufijo latino y su número.
+const TAIL = `(?!\\d)(?:o\\b)?(?:\\s*-\\s*([a-z])|([a-z])|\\s+([b-df-hj-np-tv-xz]))?(?![a-z0-9])(?:\\s*(${SUFFIXES})\\b(?:\\s*(\\d{1,2})(?!\\d))?)?`;
 
 /**
  * parseLawQuery(text, laws) — laws: [{id:'MX-FED-CPF', title:'CÓDIGO Penal Federal'}, …] de la biblioteca.
@@ -56,37 +65,35 @@ export function parseLawQuery(text, laws) {
  if (typeof text !== 'string' || !text.trim() || text.length > 200) return {lawId:null, articleId:null, reason:'invalid'};
  if (!Array.isArray(laws)) return {lawId:null, articleId:null, reason:'unavailable'};
  const known = new Map(laws.filter(l => l && typeof l.id === 'string' && l.id.startsWith('MX-FED-')).map(l => [l.id.slice(7).toUpperCase(), l]));
- let q = ` ${norm(text)} `;
- // Artículo: «art. 13», «artículo 211 bis 1», «17-H», «1o.», o un número suelto si sólo queda la ley.
- const tail = `(?:o\\b)?(?:\\s*-?\\s*([a-z])(?![a-z0-9]))?(?:\\s*(${SUFFIXES})\\b(?:\\s*(\\d{1,2})\\b)?)?`;
- const articleRe = new RegExp(`\\bart(?:iculos?|s)?\\s*(\\d{1,6})${tail}`);
- let match = articleRe.exec(q), loose = false;
+ // «17-A» → «17a»: el guion se perdería al normalizar y la letra quedaría suelta, como una conjunción.
+ let q = ` ${norm(text.replace(/(\d)\s*-\s*([A-Za-z])(?![A-Za-zÀ-ÿ])/g, '$1$2'))} `;
+ // Artículo: «art. 13», «artículo 211 bis 1», «17-H», «1o.».
+ let match = new RegExp(`\\bart(?:iculos?|s)?\\s*(\\d{1,6})${TAIL}`).exec(q), loose = false;
  if (match) q = q.replace(match[0], ' ');
  let lawKey = null;
- // 1) título oficial completo, el más largo primero
+ // 1) título oficial completo de una ley federal cargada, el más largo primero
  const titled = laws.filter(l => l && typeof l.title === 'string' && typeof l.id === 'string' && l.id.startsWith('MX-FED-'))
   .map(l => ({key:l.id.slice(7).toUpperCase(), title:` ${norm(l.title)} `})).filter(l => l.title.trim().length >= 8 && q.includes(l.title))
   .sort((a, b) => b.title.length - a.title.length)[0];
  if (titled) { lawKey = titled.key; q = q.replace(titled.title, ' '); }
+ // Lo que queda menciona un lugar: código local no cargado. Vale también para «constitución de la CDMX».
+ if (LOCAL.test(q)) return {lawId:null, articleId:null, reason:'local_not_loaded'};
+ if (!lawKey && AMBIGUOUS.test(q) && !SHORT.some(([re]) => re.test(q))) return {lawId:null, articleId:null, reason:'ambiguous_law'};
  // 2) nombres cortos (aunque la ley no esté cargada: se dirá «ley no cargada», nunca se cae a otra)
  if (!lawKey) for (const [re, key] of SHORT) if (re.test(q)) { lawKey = key; q = q.replace(re, ' '); break; }
  // 3) clave oficial suelta («cpf», «lft»), exacta como palabra
- if (!lawKey) for (const token of q.split(' ')) if (token.length >= 2 && known.has(token.toUpperCase()) && !/^\d+$/.test(token)) { lawKey = token.toUpperCase(); q = q.replace(new RegExp(`\\b${token}\\b`), ' '); break; }
- const local = LOCAL.test(q);
- // Número suelto: sólo si es lo único que queda («13 penal», «1916 civil», «cpeum 1»)
+ if (!lawKey) for (const token of q.split(' ')) if (token.length >= 2 && !/^\d+$/.test(token) && known.has(token.toUpperCase())) { lawKey = token.toUpperCase(); q = q.replace(new RegExp(`\\b${token}\\b`), ' '); break; }
+ const generic = GENERIC.find(([re]) => re.test(q));
+ // Número suelto: sólo si es lo único que queda («13 penal», «1916 civil», «cpeum 1»).
  if (!match) {
-  const rest = q.replace(new RegExp(LOCAL.source, 'g'), ' ').split(' ').filter(t => t && !STOP.has(t));
-  const generic = GENERIC.find(([re]) => rest.some(t => re.test(` ${t} `)));
-  const onlyNumber = new RegExp(`^(\\d{1,6})${tail}$`).exec(rest.filter(t => !(generic && generic[0].test(` ${t} `))).join(' '));
-  if (onlyNumber) { match = onlyNumber; loose = true; }
+  const rest = q.split(' ').filter(t => t && !STOP.has(t) && !(generic && generic[0].test(` ${t} `))).join(' ');
+  const onlyNumber = new RegExp(`^(\\d{1,6})${TAIL}$`).exec(rest);
+  if (onlyNumber) { match = onlyNumber; loose = true; q = ' '; }
  }
- if (!lawKey && match) {
-  if (local) return {lawId:null, articleId:null, reason:'local_not_loaded'};
-  const generic = GENERIC.find(([re]) => re.test(q));
-  if (generic && known.has(generic[1])) lawKey = generic[1];
- }
+ // Sobra otro número («art 13 14 penal», «13 cpf y 14 cff», «17 a 20»): son varios artículos o un rango; no se elige uno.
+ if (match && /\d/.test(q)) return {lawId:null, articleId:null, reason:'ambiguous_article'};
+ if (!lawKey && match && generic && known.has(generic[1])) lawKey = generic[1];
  if (!lawKey) return {lawId:null, articleId:match ? articleId(match) : null, reason:match ? 'need_law' : 'not_a_reference'};
- if (local && !titled && lawKey !== 'CPEUM') return {lawId:null, articleId:null, reason:'local_not_loaded'};
  if (!match) return {lawId:`MX-FED-${lawKey}`, articleId:null, reason:'need_article'};
  const id = articleId(match);
  if (!ARTICLE_ID_PATTERN.test(id)) return {lawId:`MX-FED-${lawKey}`, articleId:null, reason:'need_article'};
@@ -94,7 +101,8 @@ export function parseLawQuery(text, laws) {
 }
 
 function articleId(m) {
- return [String(Number(m[1])), m[2], m[3], m[3] && m[4] ? String(Number(m[4])) : null].filter(Boolean).join('-').toUpperCase();
+ const letter = m[2] || m[3] || m[4];
+ return [String(Number(m[1])), letter, m[5], m[5] && m[6] ? String(Number(m[6])) : null].filter(Boolean).join('-').toUpperCase();
 }
 
 /**

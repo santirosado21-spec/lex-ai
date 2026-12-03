@@ -13,6 +13,8 @@ const reasons:Record<string,string>={
   need_article:'Falta el número de artículo.',
   not_a_reference:'No reconocí un artículo. Prueba con «art. 13 penal» o «1916 civil».',
   local_not_loaded:'Ese código local no está cargado en este equipo. No se sustituye por el federal.',
+  ambiguous_law:'Hay varios códigos con ese nombre (federal, nacional y locales). Escribe el nombre completo, por ejemplo «Código Nacional de Procedimientos Civiles y Familiares».',
+  ambiguous_article:'Pediste varios artículos o un rango. Abre uno a la vez, por ejemplo «art. 14 constitucional».',
   law_not_loaded:'Esa ley no está en la biblioteca de este equipo.',
   article_not_found:'Ese artículo no está en la edición cargada de esa ley.',
   unavailable:'La biblioteca federal no está disponible en este equipo.',
@@ -28,7 +30,7 @@ export default function LawQuickLookup() {
   const [copied,setCopied]=useState(false);
   const version=useRef(0);
   // Esc cierra el artículo abierto, como la pestañita de Córdelius, aunque el foco no esté dentro.
-  useEffect(()=>{if(!result)return;const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'){setResult(null);setError('');setCopied(false);}};document.addEventListener('keydown',onKey);return ()=>document.removeEventListener('keydown',onKey);},[result]);
+  useEffect(()=>{if(!result)return;const onKey=(event:KeyboardEvent)=>{if(event.key!=='Escape'||event.defaultPrevented||(event.target instanceof Element&&event.target.closest('[role="dialog"]')))return;close();};document.addEventListener('keydown',onKey);return ()=>document.removeEventListener('keydown',onKey);},[result]);
 
   async function run(payload:Record<string,string>) {
     const v=++version.current;setBusy(true);setError('');setCopied(false);
@@ -36,12 +38,15 @@ export default function LawQuickLookup() {
     catch(reason) {if(v===version.current)setError(reason instanceof Error?reason.message:'No se pudo abrir el artículo.');}
     finally {if(v===version.current)setBusy(false);}
   }
+  // Cerrar también descarta la respuesta en vuelo, para que no reabra el artículo.
+  function close() {version.current++;setBusy(false);setResult(null);setError('');setCopied(false);}
   function submit(event:FormEvent) {event.preventDefault();if(query.trim())void run({query:query.trim()});}
   function go(neighbor:Neighbor|null|undefined) {if(neighbor&&result?.law)void run({lawId:result.law.id,articleId:neighbor.articleId});}
   async function copy() {
     if(!result?.article||!result.law)return;
-    const cite=`${result.law.title}, artículo ${result.article.articleId}${result.article.editionDate?` (edición del ${day(result.article.editionDate)})`:''}`;
-    try {await navigator.clipboard.writeText(`${result.article.text}\n\n— ${cite}`);setCopied(true);} catch {setError('No se pudo copiar al portapapeles.');}
+    const official=validateOfficialSourceUrl(result.article.url);
+    const cite=`${result.law.title}, artículo ${result.article.articleId}${result.article.editionDate?`, edición del ${day(result.article.editionDate)}`:''}${official?`. ${official}`:''}. Vigencia no verificada.`;
+    try {await navigator.clipboard.writeText(`${result.article.text}\n\n— ${cite}`);setCopied(true);setError('');} catch {setError('No se pudo copiar al portapapeles.');}
   }
   const found=result?.status==='found'&&result.article&&result.law?result:null;
   const url=found?validateOfficialSourceUrl(found.article!.url):null;
@@ -56,7 +61,7 @@ export default function LawQuickLookup() {
     {result&&!found?<p className="law-quick-miss" role="status">{reasons[result.status]??'No se encontró el artículo.'}</p>:null}
     {found?<article className="law-quick-article" aria-label={`${found.law!.title}, artículo ${found.article!.articleId}`}>
       <header><div><span className="badge">Art. {found.article!.articleId}</span> <strong>{found.law!.title}</strong></div>
-        <button className="icon-button" type="button" aria-label="Cerrar artículo" onClick={()=>{setResult(null);setCopied(false);}}><X size={16}/></button></header>
+        <button className="icon-button" type="button" aria-label="Cerrar artículo" onClick={close}><X size={16}/></button></header>
       <div className="law-quick-text">{found.article!.text}</div>
       <p className="muted small law-quick-provenance">Edición del {day(found.article!.editionDate)??'—'}{found.article!.amendedAt?` · última reforma declarada ${day(found.article!.amendedAt)}`:''}{found.article!.retrievedAt?` · descargada ${day(found.article!.retrievedAt)}`:''}{found.article!.pages.length?` · pág. ${found.article!.pages.join(', ')}`:''}</p>
       <footer>
