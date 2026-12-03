@@ -14,7 +14,7 @@ const reasons:Record<string,string>={
   not_a_reference:'No reconocí un artículo. Prueba con «art. 13 penal» o «1916 civil».',
   local_not_loaded:'Ese código local no está cargado en este equipo. No se sustituye por el federal.',
   ambiguous_law:'Hay varios códigos con ese nombre (federal, nacional y locales). Escribe el nombre completo, por ejemplo «Código Nacional de Procedimientos Civiles y Familiares».',
-  ambiguous_article:'Pediste varios artículos o un rango. Abre uno a la vez, por ejemplo «art. 14 constitucional».',
+  ambiguous_article:'Pediste varios artículos, un rango o una letra suelta. Escribe uno a la vez, por ejemplo «art. 14 constitucional» o «art. 17-A cff».',
   law_not_loaded:'Esa ley no está en la biblioteca de este equipo.',
   article_not_found:'Ese artículo no está en la edición cargada de esa ley.',
   unavailable:'La biblioteca federal no está disponible en este equipo.',

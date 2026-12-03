@@ -48,11 +48,11 @@ const GENERIC = [
 // federal. Revisión independiente de #58, P1: los 32 nombres y abreviaturas, no sólo «cdmx» o «local».
 const STATES = ['aguascalientes', 'baja california sur', 'baja california', 'bcs', 'campeche', 'chiapas', 'chihuahua', 'coahuila', 'colima', 'durango',
  'guanajuato', 'guerrero', 'hidalgo', 'jalisco', 'estado de mexico', 'edo de mexico', 'edomex', 'edo mex', 'michoacan', 'morelos', 'nayarit', 'nuevo leon', 'nl',
- 'oaxaca', 'puebla', 'queretaro', 'quintana roo', 'san luis potosi', 'slp', 'sinaloa', 'sonora', 'tabasco', 'tamaulipas', 'tlaxcala', 'veracruz', 'yucatan', 'zacatecas'];
+ 'oaxaca', 'puebla', 'queretaro', 'quintana roo', 'san luis potosi', 'slp', 'sinaloa', 'sonora', 'tabasco', 'tamaulipas', 'tlaxcala', 'veracruz', 'yucatan', 'zacatecas', 'mexico'];
 const LOCAL = new RegExp(`\\b(?:cdmx|cd mx|ciudad de mexico|distrito federal|dist federal|d f|df|local(?:es)?|estatal(?:es)?|del estado|${STATES.join('|')})\\b`);
 // Nombres que no distinguen entre varios códigos (federal, nacional, locales): se pide precisar, no se adivina.
 const AMBIGUOUS = /\b(?:codigo (?:de )?procedimientos civiles|codigo procesal civil|procedimientos civiles|procesal civil|civil(?:es)? procedimientos)\b/;
-const STOP = new Set('art arts articulo articulos del de la el los las ley codigo y o e u a en que'.split(' '));
+const STOP = new Set('art arts articulo articulos del de la el los las ley codigo en que'.split(' '));
 // Tras el número: letra unida con guion o pegada («17-H», «17h»); separada por espacio sólo si no es una
 // conjunción o vocal («17 h» sí; «17 a 20», «14 y 16», «5 o 6» no). Luego sufijo latino y su número.
 const TAIL = `(?!\\d)(?:o\\b)?(?:\\s*-\\s*([a-z])|([a-z])|\\s+([b-df-hj-np-tv-xz]))?(?![a-z0-9])(?:\\s*(${SUFFIXES})\\b(?:\\s*(\\d{1,2})(?!\\d))?)?`;
@@ -69,7 +69,12 @@ export function parseLawQuery(text, laws) {
  let q = ` ${norm(text.replace(/(\d)\s*-\s*([A-Za-z])(?![A-Za-zÀ-ÿ])/g, '$1$2'))} `;
  // Artículo: «art. 13», «artículo 211 bis 1», «17-H», «1o.».
  let match = new RegExp(`\\bart(?:iculos?|s)?\\s*(\\d{1,6})${TAIL}`).exec(q), loose = false;
- if (match) q = q.replace(match[0], ' ');
+ if (match) {
+  // Lo que sigue pegado al número no se descarta en silencio: «17 a» puede ser 17-A, «17 hh» no es nada.
+  const after = q.slice(match.index + match[0].length).trim().split(' ')[0] ?? '';
+  if (/^[a-z]{1,2}$/.test(after) && !['de', 'la', 'el', 'en', 'al'].includes(after)) return {lawId:null, articleId:null, reason:'ambiguous_article'};
+  q = q.replace(match[0], ' ');
+ }
  let lawKey = null;
  // 1) título oficial completo de una ley federal cargada, el más largo primero
  const titled = laws.filter(l => l && typeof l.title === 'string' && typeof l.id === 'string' && l.id.startsWith('MX-FED-'))

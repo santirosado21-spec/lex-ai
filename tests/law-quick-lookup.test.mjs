@@ -65,6 +65,8 @@ test('revisión independiente de #58: nunca cae a otra ley ni a otro artículo e
  for (const q of ['art 17 a 20 cff', 'art 5 a 7 lft', 'art 14 y 16 constitucional', 'art 5 o 6 constitucional', 'art. 13 y 14 penal', 'art 13 14 penal', 'art 13 cpf y 14 cff'])
   assert.equal(parse(q)[2], 'ambiguous_article', q);
  assert.equal(parse('art 1234567 penal')[1], null);
+ for (const q of ['art 17 hh cff', 'art 17 a cff', 'art 123 a constitucional', '123 a constitucional']) assert.notEqual(parse(q)[2], 'explicit', q);
+ assert.equal(parse('art 13 mexico penal')[2], 'local_not_loaded');
  assert.deepEqual(parse('art 17-a cff').slice(0, 2), ['MX-FED-CFF', '17-A']);
  assert.deepEqual(parse('art 17a cff').slice(0, 2), ['MX-FED-CFF', '17-A']);
  // Títulos federales que mencionan el Distrito Federal o «Estados Unidos Mexicanos» siguen siendo federales.
