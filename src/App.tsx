@@ -12,7 +12,7 @@ import AppCover from './components/AppCover';
 import PublicLibrary from './PublicLibrary';
 import ChatSidebar from './ChatSidebar';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Radar, ClipboardCheck, Mail, Timer, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, ClipboardList, Download, FileText, FolderOpen, Home, LayoutDashboard, Library, LoaderCircle, LockKeyhole, MessageSquare, Mic, Monitor, Moon, Plus, Search, Settings, ShieldCheck, Sparkles, Sun, Upload, X, PanelLeftClose, PanelLeftOpen, PanelRight, Copy } from 'lucide-react';
+import { Orbit, Radar, ClipboardCheck, Mail, Timer, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, ClipboardList, Download, FileText, FolderOpen, Home, LayoutDashboard, Library, LoaderCircle, LockKeyhole, MessageSquare, Mic, Monitor, Moon, Plus, Search, Settings, ShieldCheck, Sparkles, Sun, Upload, X, PanelLeftClose, PanelLeftOpen, PanelRight, Copy } from 'lucide-react';
 import CommandPalette, { type CommandItem } from './CommandPalette';
 import DocumentText from './DocumentText';
 import DocumentLibrary from './DocumentLibrary';
@@ -21,6 +21,7 @@ import PendingView from './PendingView';
 import AgentActionsView from './AgentActionsView';
 import ApprovalInboxView from './ApprovalInboxView';
 import SourceRadarView from './SourceRadarView';
+import FirmGalaxyView from './FirmGalaxyView';
 import ConflictCheckView from './ConflictCheckView';
 import ChecklistView from './ChecklistView';
 import TimeBillingView from './TimeBillingView';
@@ -36,7 +37,7 @@ import { validateOfficialSourceUrl } from './sourceUrl';
 
 const Dashboard = lazy(()=>import('./components/ui/app-1'));
 
-type Page = 'source-radar' | 'tool-workshop' | 'time-billing' | 'email' | 'drafts' | 'dashboard' | 'home' | 'workspace' | 'matters' | 'documents' | 'research' | 'skills' | 'knowledge' | 'settings' | 'sources' | 'dossier' | 'training' | 'library' | 'pending' | 'agent-actions' | 'approval-inbox' | 'conflicts' | 'checklist';
+type Page = 'galaxy' | 'source-radar' | 'tool-workshop' | 'time-billing' | 'email' | 'drafts' | 'dashboard' | 'home' | 'workspace' | 'matters' | 'documents' | 'research' | 'skills' | 'knowledge' | 'settings' | 'sources' | 'dossier' | 'training' | 'library' | 'pending' | 'agent-actions' | 'approval-inbox' | 'conflicts' | 'checklist';
 type Appearance = 'auto' | 'light' | 'dark';
 const appearanceLabels: Record<Appearance,string> = {auto:'Automático',light:'Claro',dark:'Oscuro'};
 function readAppearance(): Appearance {
@@ -49,13 +50,13 @@ function applyAppearance(value: Appearance) {
 }
 const pages: {id: Page; label: string; icon: typeof Home}[] = [
   {id:'email',label:'Correo y seguimiento',icon:Mail},{id:'workspace',label:'Asistente',icon:MessageSquare},{id:'matters',label:'Asuntos',icon:FolderOpen},{id:'drafts',label:'Escritos',icon:FileText},
-  {id:'time-billing',label:'Tiempo y honorarios',icon:Timer},{id:'tool-workshop',label:'Taller de herramientas',icon:LayoutDashboard},{id:'library',label:'Biblioteca federal',icon:BookOpen},{id:'conflicts',label:'Conflictos',icon:ShieldCheck},{id:'checklist',label:'Checklist',icon:ClipboardList},{id:'pending',label:'Pendientes',icon:CalendarDays},{id:'agent-actions',label:'Acciones propuestas',icon:ShieldCheck},{id:'approval-inbox',label:'Por aprobar',icon:ClipboardCheck},{id:'source-radar',label:'Radar de reformas',icon:Radar},
+  {id:'time-billing',label:'Tiempo y honorarios',icon:Timer},{id:'tool-workshop',label:'Taller de herramientas',icon:LayoutDashboard},{id:'library',label:'Biblioteca federal',icon:BookOpen},{id:'conflicts',label:'Conflictos',icon:ShieldCheck},{id:'checklist',label:'Checklist',icon:ClipboardList},{id:'pending',label:'Pendientes',icon:CalendarDays},{id:'agent-actions',label:'Acciones propuestas',icon:ShieldCheck},{id:'approval-inbox',label:'Por aprobar',icon:ClipboardCheck},{id:'source-radar',label:'Radar de reformas',icon:Radar},{id:'galaxy',label:'Galaxia del despacho',icon:Orbit},
   {id:'dashboard',label:'Panel',icon:LayoutDashboard},{id:'home',label:'Inicio',icon:Home},{id:'training',label:'Calidad del asistente',icon:Sparkles},{id:'settings',label:'Configuración',icon:Settings},
   {id:'documents',label:'Documentos',icon:FileText},{id:'research',label:'Investigación',icon:Search},{id:'skills',label:'Habilidades',icon:Sparkles},{id:'sources',label:'Fuentes públicas',icon:BookOpen},{id:'knowledge',label:'Conocimiento',icon:Library}
 ];
 const navigationGroups: {label: string; ids: Page[]}[] = [
   {label:'Trabajo',ids:['workspace','matters','drafts','email']},
-  {label:'Herramientas jurídicas',ids:['tool-workshop','library','conflicts','checklist','pending','approval-inbox','source-radar','agent-actions','time-billing']},
+  {label:'Herramientas jurídicas',ids:['tool-workshop','library','conflicts','checklist','pending','approval-inbox','source-radar','galaxy','agent-actions','time-billing']},
   {label:'Sistema',ids:['dashboard','home','training','settings']}
 ];
 const practiceOptions = ['Civil','Mercantil','Corporativo','Laboral','Fiscal','Administrativo','Constitucional','Litigio','Penal','Familiar','Agrario','Ambiental','Inmobiliario','Migratorio','Seguridad social','Comercio internacional','Propiedad intelectual','Cumplimiento'];
@@ -250,6 +251,7 @@ export default function App() {
           {page==='pending' && (matter?<PendingView key={matter.id} matter={matter}/>:<section className="page"><h1>Pendientes</h1><Empty icon={CalendarDays} title="Selecciona o crea un asunto" action={newMatterButton}>Los pendientes se organizan dentro de un asunto.</Empty></section>)}
           {page==='agent-actions' && <AgentActionsView matter={matter} onRefresh={refresh}/>}
           {page==='source-radar' && <SourceRadarView/>}
+          {page==='galaxy' && <FirmGalaxyView onOpenMatter={id=>{setMatterId(id);setPage('matters');}}/>}
           {page==='approval-inbox' && (matter?<ApprovalInboxView key={matter.id} matter={matter}/>:<section className="page"><h1>Por aprobar</h1><Empty icon={ClipboardCheck} title="Selecciona o crea un asunto" action={newMatterButton}>La bandeja se organiza por asunto.</Empty></section>)}
           {page==='tool-workshop' && <ToolWorkshopView/>}
           {page==='conflicts' && <ConflictCheckView matter={matter} onRefresh={refresh}/>}
