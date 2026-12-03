@@ -116,3 +116,25 @@ test('sin biblioteca pública, una cita por id de fuente falla cerrado', async t
  const a = await service.dispatch('matter.create', {title:'A', client:'Cliente ficticio', jurisdiction:'MX-FED'});
  await assert.rejects(service.dispatch('agent.propose', {matterId:a.id, action:'reminder.create', args:{kind:'followup', title:'x'}, origin:'agent', citations:[{sourceId:'PUB-' + 'a'.repeat(64)}]}), /no está en la biblioteca local/);
 });
+
+test('P2: una cita exacta con fecha de edición discordante se rechaza al proponer y no se aprueba si ya estaba guardada', async t => {
+ const {service, publicLibrary, dir} = await fixture(t);
+ await service.dispatch('workspace.create', {name:'Despacho ficticio', practiceAreas:['civil']});
+ const a = await service.dispatch('matter.create', {title:'A', client:'Cliente ficticio', jurisdiction:'MX-FED'});
+ const base = {matterId:a.id, action:'reminder.create', args:{kind:'followup', title:'Seguimiento ficticio'}, origin:'agent'};
+ await assert.rejects(service.dispatch('agent.propose', {...base, citations:[cite(publicLibrary.state.text, {versionDate:'1999-12-31'})]}), /no corresponde a la edición/);
+ assert.equal((await service.dispatch('agent.pending', {matterId:a.id})).length, 0);
+ // Registro heredado (guardado antes de esta regla): se simula escribiendo la fecha falsa directo en la base.
+ const ok = await service.dispatch('agent.propose', {...base, citations:[cite(publicLibrary.state.text)]});
+ service.close();
+ const db = new DatabaseSync(join(dir, 'firm', 'lex.sqlite'));
+ const forged = JSON.stringify([cite(publicLibrary.state.text, {versionDate:'1999-12-31'})]);
+ db.prepare('UPDATE agent_action_proposals SET citations_json=? WHERE id=?').run(forged, ok.id);
+ db.close();
+ const again = await fixture(t, {dataDir:join(dir, 'firm')});
+ const item = (await again.service.dispatch('approval.inbox', {matterId:a.id})).items[0];
+ assert.equal(item.sources[0].status, 'version_mismatch');
+ assert.equal(item.canApprove, false);
+ await assert.rejects(again.service.dispatch('agent.approve', {proposalId:ok.id}), /ya no se puede verificar/);
+ assert.equal((await again.service.dispatch('agent.pending', {matterId:a.id}))[0].status, 'pending');
+});
