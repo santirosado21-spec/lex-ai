@@ -9,6 +9,7 @@ on:
       - server/public-tool-radar.mjs
       - tests/public-radar-lanes.test.mjs
       - tests/public-tool-radar.test.mjs
+      - docs/product/radares-multipista-v1-2026-12-03.md
       - .github/workflows/public-radar-multipista.yml
   push:
     branches:
@@ -18,6 +19,7 @@ on:
       - server/public-tool-radar.mjs
       - tests/public-radar-lanes.test.mjs
       - tests/public-tool-radar.test.mjs
+      - docs/product/radares-multipista-v1-2026-12-03.md
       - .github/workflows/public-radar-multipista.yml
 permissions:
   contents: read
