@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "measuredAt": "2026-12-03T19:17:47.789Z",
+  "node": "v22.23.5",
+  "platform": "darwin",
+  "arch": "x64",
+  "hostMemoryBytes": 8589934592,
+  "runtime": {
+    "executableKind": "other-node",
+    "sources": "current checkout"
+  },
+  "ui": "headless Chromium, current built assets; NOT native Tauri/WKWebView",
+  "detector": "absent",
+  "inference": "mock; no initialization/download/model load",
+  "workload": {
+    "matters": 4,
+    "documents": 20,
+    "charactersPerDocument": 5000
+  },
+  "samples": [
+    {
+      "phase": "backend-idle",
+      "treeRssBytes": 140406784
+    },
+    {
+      "phase": "backend-indexed",
+      "treeRssBytes": 141529088
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 409194496
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412585984
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412651520
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412680192
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412741632
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412807168
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412860416
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412905472
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412839936
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412864512
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412905472
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412905472
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 412909568
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 409473024
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 409473024
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 409464832
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 409464832
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 409464832
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 409468928
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 409468928
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 378281984
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 332472320
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 318291968
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 318349312
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 319512576
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 319557632
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 319557632
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 319643648
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 308211712
+    },
+    {
+      "phase": "backend-plus-web-ui",
+      "treeRssBytes": 308240384
+    }
+  ],
+  "limitations": [
+    "one synthetic run on stated hardware",
+    "RSS samples may miss transient peaks and double-count shared pages",
+    "no detector or real inference",
+    "native Tauri overhead not measured",
+    "does not validate a physical 8 GB computer"
+  ],
+  "sourceRevision": "176d768075b2c766d522023ed464c8bb2738e681",
+  "serverSourcesSha256": "1edb69d14696c58a563e5e701e0fa4e50d27c51be0f2b3a2387f4ee140c49745",
+  "builtAssetsSha256": "b2eead2a632b7cba2d05c3aaf5368e6ac7ef2adf779ca94fba34e09320fa3104",
+  "measurementScriptSha256": "e7de7ca64d6cd391d9f298d646fbfa8f91c223b31633b16f169f4cdbd062c914",
+  "browserVersion": "156.0.8078.4",
+  "sqliteBytes": 745472,
+  "peakObservedRssBytes": 412909568,
+  "status": "measured-baseline-only"
+}
