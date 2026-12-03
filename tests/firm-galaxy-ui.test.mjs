@@ -48,6 +48,12 @@ test('galaxia: filtros, hallazgos, detalle por punto y grafo local', async () =>
   await page.waitForTimeout(400);
   const dir = path.join(tmpdir(), 'rejon-firm-galaxy-ui'); await mkdir(dir, {recursive:true});
   await page.screenshot({path:path.join(dir, 'galaxia.png'), fullPage:true});
+  // Recorrido por teclado: la búsqueda abre la lista de elementos y cualquier punto se puede elegir desde ahí.
+  await page.getByLabel('Buscar en la galaxia').fill('Documento ficticio 3-2');
+  await page.getByRole('region', {name:'Documentos'}).getByRole('button', {name:'Documento ficticio 3-2.pdf'}).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', {name:'Documento ficticio 3-2.pdf'})).toBeVisible();
+  await page.getByLabel('Buscar en la galaxia').fill('');
   // Filtrar documentos los quita del dibujo.
   await page.getByRole('button', {name:/^Documentos/}).click();
   await expect(page.locator('g.galaxy-node[data-type="document"]')).toHaveCount(0);
@@ -62,6 +68,10 @@ test('galaxia: filtros, hallazgos, detalle por punto y grafo local', async () =>
   await expect(page.getByText('Grafo local del asunto')).toBeVisible();
   await expect(page.locator('g.galaxy-node')).toHaveCount(local.nodes.length - local.nodes.filter(n => n.type === 'document').length);
   await page.screenshot({path:path.join(dir, 'grafo-local.png'), fullPage:true});
+  // En el grafo local, un hallazgo que no está en el mapa no se puede abrir (no deja el detalle en blanco).
+  const offMap = page.getByRole('region', {name:'Contrapartes que se repiten'});
+  await expect(offMap.getByRole('button')).toHaveCount(0);
+  await expect(offMap.getByTitle('No está en este mapa')).toContainText('Inmobiliaria Ficticia');
   await page.getByRole('button', {name:'Abrir asunto'}).click();
   assert.equal(await page.evaluate(() => window.opened), 'm2');
   await page.getByRole('button', {name:'Ver todo el despacho'}).click();

@@ -9,14 +9,15 @@
 // Nada sale del equipo ni se escribe nada. Los nombres de contrapartes y documentos se muestran
 // sólo en esta pantalla local y nunca se mezclan entre despachos. Una contraparte repetida es una
 // SEÑAL para revisar, no un dictamen de conflicto de interés.
+import {normalizePartyName} from './conflicts.mjs';
+
 export const FIRM_GALAXY_VERSION = 'firm-galaxy-v1';
 const MAX_NODES = 800;
 const MAX_LABEL = 120;
 const label = value => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_LABEL);
-// Misma contraparte escrita distinto («Proveedora, S.A. de C.V.» / «PROVEEDORA SA»): sin acentos, puntuación,
-// espacios ni el tipo de sociedad al final. Sólo para SEÑALAR repeticiones; nunca para fusionar expedientes.
-const partyKey = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim()
- .replace(/\s+(?:s\s*a\s*p\s*i|s\s*a\s*b|s\s*a|s\s*de\s*r\s*l|s\s*c|a\s*c|s\s*n\s*c|s\s*en\s*c)(?:\s+de\s+c\s*v)?$/, '').replace(/\s+/g, '');
+// Misma regla que la página de Conflictos (normalizePartyName): una sola definición de «el mismo nombre».
+// Es comparación léxica, no resolución de entidades; sólo sirve para SEÑALAR repeticiones.
+const partyKey = value => typeof value === 'string' ? normalizePartyName(value.slice(0, 200)) : '';
 const ACTIVE_PROPOSAL = new Set(['pending', 'approved']);
 const ACTIVE_REMINDER = new Set(['proposed', 'approved']);
 
@@ -35,8 +36,9 @@ export function buildFirmGalaxy({workspaceId, matters, documents = [], answers =
  const node = (id, type, text, extra = {}) => { let n = nodes.get(id); if (!n) { n = {id, type, label:label(text), weight:0, matters:new Set(), ...extra}; nodes.set(id, n); } return n; };
  const link = (a, b, kind, matterId) => {
   const key = `${a}|${b}|${kind}`;
-  if (!edges.has(key)) edges.set(key, {source:a, target:b, kind});
-  for (const id of [a, b]) { const n = nodes.get(id); n.weight++; if (matterId) n.matters.add(matterId); }
+  const fresh = !edges.has(key);
+  if (fresh) edges.set(key, {source:a, target:b, kind});
+  for (const id of [a, b]) { const n = nodes.get(id); if (fresh) n.weight++; if (matterId) n.matters.add(matterId); }
  };
  for (const m of own) node(`matter:${m.id}`, 'matter', m.title, {matterId:m.id, jurisdiction:typeof m.jurisdiction === 'string' ? m.jurisdiction : null});
  const cite = (matterId, lawId, articleId) => {
@@ -69,8 +71,8 @@ export function buildFirmGalaxy({workspaceId, matters, documents = [], answers =
   const name = typeof party === 'string' ? party : party?.name;
   const key = partyKey(name);
   if (!key) continue;
-  node(`party:${key}`, 'counterparty', name);
-  link(`matter:${m.id}`, `party:${key}`, 'party', m.id);
+  node(`party:${key.replace(/ /g, '-')}`, 'counterparty', name);
+  link(`matter:${m.id}`, `party:${key.replace(/ /g, '-')}`, 'party', m.id);
  }
  // Los hallazgos se calculan sobre TODO el despacho, también en el grafo local: un asunto no «pierde» sus documentos
  // porque no estén a la vista.
@@ -102,7 +104,8 @@ export function buildFirmGalaxy({workspaceId, matters, documents = [], answers =
  }
  let truncated = 0;
  if (list.length > MAX_NODES) {
-  // Primero se sueltan documentos y artículos con una sola cita; los asuntos nunca se pierden.
+  // Primero se sueltan documentos y artículos con una sola cita; los asuntos van al final de la fila (sólo se
+  // pierden si hay más de 800 asuntos, y entonces `truncated` lo dice).
   const rank = n => ({matter:0, counterparty:1, law:2, deadline:3, article:4, document:5})[n.type] * 1000 - Math.min(n.weight, 999);
   const sorted = [...list].sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
   const kept = new Set(sorted.slice(0, MAX_NODES).map(n => n.id));
