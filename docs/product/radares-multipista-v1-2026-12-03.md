@@ -20,6 +20,11 @@ Entrada: `buildPublicRadarLanes({observations,previous,signals,now})`. Hasta 200
 
 Ninguna coincidencia demuestra licencia válida, compatibilidad, seguridad o valor. La propuesta contiene `licenseStatus:'not-reviewed'`, `securityStatus:'not-reviewed'`, `suitability:'unknown'`; para adoptar una herramienta se requerirían revisión de licencia, procedencia, seguridad, compatibilidad y aprobación humana **por separado**.
 
+## Resumen Hoy jurídico (implementado)
+
+`server/public-radar-brief.mjs` proporciona `buildPublicLegalBrief({observations, previous, signals, selectedLaneIds, now})`. Recalcula el radar V1 desde sobres públicos y admite **únicamente IDs de carril conocidos**, nunca consultas libres o nombres de asuntos. Filtra por categorías, prioriza observaciones de revisiones nuevas, devuelve hasta 20 fichas con enlaces y `action:'none'`, y reporta tres estados que no deben confundirse: `needs-manual-review`, `source-coverage-unknown` y `no-new-candidates-reported`. La ausencia de candidatos de la captura **no acredita** ausencia de reformas o publicaciones oficiales.
+
+Regresiones en `tests/public-radar-brief.test.mjs`: selección válida/inválida, revisión sin vigencia jurídica, fallo o ausencia de fuentes, orden y ausencia de efectos. No hay página de UI ni avisos reales: el motor prepara solo un resumen de datos sintéticos/públicos.
 ## Barreras y límites
 
 - Sin importación de expedientes, firma, almacenamiento de observaciones, red, scraping, n8n, agenda, correos, Telegram, ejecución de agentes o tareas reales.
