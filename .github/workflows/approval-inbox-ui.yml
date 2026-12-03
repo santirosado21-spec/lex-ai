@@ -27,6 +27,14 @@ jobs:
       - run: npm ci
       - name: TypeScript and Vite compile
         run: npm run build
+      - name: Legal-source and approval contracts (synthetic)
+        run: |
+          node --test --test-concurrency=2 \
+            tests/approval-inbox.test.mjs \
+            tests/approval-inbox-service.test.mjs \
+            tests/approval-inbox-real-library.test.mjs \
+            tests/agent-citations.test.mjs \
+            tests/agent-actions.test.mjs
       - name: Install Chromium for offline synthetic browser check
         run: npx playwright install --with-deps chromium
       - name: Search, filters, source-state and approval UI
