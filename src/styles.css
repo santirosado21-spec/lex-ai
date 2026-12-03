@@ -541,3 +541,13 @@ body .app-shell.macos-workspace>.sidebar .sidebar-bottom>p{color:var(--rail-mute
 .monitor-badge.warning{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
 
 .setup-next{margin:20px auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:20px;max-width:960px}.setup-next .app-cover-steps{margin:0 0 14px}.setup-next h2{margin:0 0 8px}.setup-next p{max-width:72ch}.setup-next .app-cover-steps li{flex-wrap:wrap}.setup-next .app-cover-steps small{font-size:10px}
+
+
+/* Bandeja "Por aprobar": búsqueda y filtro local sobre los pendientes ya cargados. */
+.approval-inbox-filters{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0}
+.approval-inbox-filters label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.approval-inbox-filters .approval-inbox-search{flex:1 1 230px;min-width:0;max-width:480px}
+.approval-inbox-filters input[type=search]{min-width:0;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--rule-strong);border-radius:5px;padding:9px 11px;font:inherit}
+.approval-inbox-filters select{max-width:100%;padding:9px 10px;font:inherit;border-radius:5px;border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink)}
+.approval-inbox-filters [role=status]{color:var(--muted);font-size:11px;white-space:nowrap}
+@media (max-width:600px){.approval-inbox-filters .approval-inbox-search{flex-basis:100%;max-width:none}.approval-inbox-filters [role=status]{margin-left:auto}}
