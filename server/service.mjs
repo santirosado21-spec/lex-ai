@@ -28,6 +28,7 @@ import {createProactiveDrafts} from './proactive-drafts.mjs';
 import {createStateLibrary} from './state-library.mjs';
 import {buildApprovalInbox,decide as decideApproval,verifyCitations,validateCitations} from './approval-inbox.mjs';
 import {createInboxLibrary,resolveSourceCitation} from './approval-inbox-library.mjs';
+import {buildSourceRadar,createCurrentLookup} from './source-radar.mjs';
 
 const now=()=>new Date().toISOString();
 const identifier=v=>typeof v==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(v);
@@ -463,6 +464,11 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
       }
       case 'reminder.list': {
         return listReminders(p);
+      }
+      case 'radar.sources': {
+        // Sólo lectura, todo el despacho: citas del agente frente a la edición cargada hoy en la biblioteca local.
+        reminderFields(p??{},[]);const w=requireWorkspace();const matters=listMatters();
+        return buildSourceRadar({workspaceId:w.id,matters,proposals:matters.flatMap(m=>store.listAgentProposals(w.id,m.id)),lookupCurrent:createCurrentLookup(publicLibrary)});
       }
       case 'approval.inbox': {
         // Sólo lectura: arma la bandeja «Por aprobar» de un asunto. Decidir sigue en agent.approve/reject y reminder.update.
