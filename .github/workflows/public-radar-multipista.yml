@@ -7,8 +7,10 @@ on:
     paths:
       - server/public-radar-lanes.mjs
       - server/public-tool-radar.mjs
+      - server/public-radar-brief.mjs
       - tests/public-radar-lanes.test.mjs
       - tests/public-tool-radar.test.mjs
+      - tests/public-radar-brief.test.mjs
       - docs/product/radares-multipista-v1-2026-12-03.md
       - .github/workflows/public-radar-multipista.yml
   push:
@@ -17,8 +19,10 @@ on:
     paths:
       - server/public-radar-lanes.mjs
       - server/public-tool-radar.mjs
+      - server/public-radar-brief.mjs
       - tests/public-radar-lanes.test.mjs
       - tests/public-tool-radar.test.mjs
+      - tests/public-radar-brief.test.mjs
       - docs/product/radares-multipista-v1-2026-12-03.md
       - .github/workflows/public-radar-multipista.yml
 permissions:
@@ -44,4 +48,4 @@ jobs:
           git rev-parse HEAD
           node --version
       - name: Test all radar public contracts on synthetic fixtures
-        run: node --test tests/public-radar-observations.test.mjs tests/public-radar-lanes.test.mjs tests/public-tool-radar.test.mjs
+        run: node --test tests/public-radar-observations.test.mjs tests/public-radar-lanes.test.mjs tests/public-tool-radar.test.mjs tests/public-radar-brief.test.mjs
