@@ -39,6 +39,26 @@ test('la bandeja muestra fuentes y bloqueos, deshabilita Aprobar sin fuente y en
   await expect(page.getByText('Fracción no localizada')).toBeVisible();
   await expect(page.getByText('La fracción citada no consta')).toBeVisible();
   const cards = page.locator('article.pending-card');
+  const search = page.getByRole('searchbox', {name:'Buscar pendientes por título o fuente'});
+  const filter = page.getByRole('combobox', {name:'Filtrar pendientes por estado'});
+  await expect(cards).toHaveCount(2);
+  await search.fill('demanda');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first().getByRole('button', {name:/^Aprobar/})).toBeDisabled();
+  await search.fill('LEY FICTICIA');
+  await expect(cards).toHaveCount(2); // búsqueda por fuente, sin distinguir mayúsculas
+  await filter.selectOption('ready');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first().getByRole('heading', {name:'Llamar al cliente ficticio'})).toBeVisible();
+  await filter.selectOption('blocked');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first().getByRole('heading', {name:'Contestar demanda ficticia'})).toBeVisible();
+  await search.fill('sin coincidencias');
+  await expect(cards).toHaveCount(0);
+  await expect(page.getByText('No hay resultados entre los pendientes cargados.')).toBeVisible();
+  await search.fill('');
+  await filter.selectOption('all');
+  await expect(cards).toHaveCount(2);
   await expect(cards.nth(1).getByRole('button', {name:/^Aprobar/})).toBeDisabled();
   await expect(cards.nth(0).getByRole('button', {name:/^Aprobar/})).toBeEnabled();
   const dir = path.join(tmpdir(), 'rejon-approval-inbox-ui'); await mkdir(dir, {recursive:true});
@@ -46,6 +66,10 @@ test('la bandeja muestra fuentes y bloqueos, deshabilita Aprobar sin fuente y en
   await cards.nth(0).getByRole('button', {name:/^Aprobar/}).click();
   await expect(page.getByText('0 listos · 1 bloqueados')).toBeVisible();
   assert.deepEqual(decisions, [{matterId:'asunto-ficticio', kind:'agent', itemId:'p-listo', action:'approve', fingerprint:'f'.repeat(64)}]);
+  items = [{...blocked, sources:[source('edition_date_mismatch')], blockers:['La fecha declarada no corresponde a la edición identificada de la fuente.']}];
+  await page.reload();
+  await expect(page.getByText('Fecha de edición inconsistente')).toBeVisible();
+  await expect(page.getByRole('button', {name:'Aprobar: Contestar demanda ficticia'})).toBeDisabled();
   // Rechazar con error del servidor (huella vieja): se muestra el aviso y la lista se recarga.
   await page.unroute('**/api');
   await page.route('**/api', async route => {
