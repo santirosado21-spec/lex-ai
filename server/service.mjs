@@ -26,7 +26,7 @@ import {createReplyDrafts} from './reply-drafts.mjs';
 import {createLocalEmail} from './local-email.mjs';
 import {createProactiveDrafts} from './proactive-drafts.mjs';
 import {createStateLibrary} from './state-library.mjs';
-import {buildApprovalInbox,decide as decideApproval,verifyCitations,validateCitations} from './approval-inbox.mjs';
+import {buildApprovalInbox,decide as decideApproval,verifyCitations,validateCitations,citationDateMatchesEdition} from './approval-inbox.mjs';
 import {createInboxLibrary,resolveSourceCitation} from './approval-inbox-library.mjs';
 
 const now=()=>new Date().toISOString();
@@ -365,6 +365,9 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
         citations=citations.map(c=>Object.hasOwn(c,'sourceId')?resolveSourceCitation(publicLibrary,c):c);
         try{citations=validateCitations(citations);}catch{throw new Error('Citas de la propuesta inválidas.');}
       }
+      // Incluso la cita exacta aportada por un agente debe acreditar la fecha
+      // codificada en su edición. No almacenar una fecha inventada como verified.
+      if(citations.some(c=>!citationDateMatchesEdition(c)))throw new Error('La fecha citada no coincide con la edición de la fuente.');
       const proposal={id:randomUUID(),workspaceId:w.id,matterId:request.matterId,action:request.action,args:request.args,argsHash:agentArgsHash(request.args),citations,origin:request.origin,status:'pending',createdAt,expiresAt,decidedAt:null,result:null};
       store.transaction(()=>{store.createAgentProposal(proposal);agentLog({...proposal,decision:'pending'});});return proposalView(proposal);
     }
