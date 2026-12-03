@@ -1,0 +1,51 @@
+name: Rejon radar multipista synthetic contracts
+on:
+  pull_request:
+    branches:
+      - main
+      - pedro/radares-publicos-contrato-20261111
+    paths:
+      - server/public-radar-lanes.mjs
+      - server/public-tool-radar.mjs
+      - server/public-radar-brief.mjs
+      - tests/public-radar-lanes.test.mjs
+      - tests/public-tool-radar.test.mjs
+      - tests/public-radar-brief.test.mjs
+      - docs/product/radares-multipista-v1-2026-12-03.md
+      - .github/workflows/public-radar-multipista.yml
+  push:
+    branches:
+      - pedro/radares-multipista-v1-20261203
+    paths:
+      - server/public-radar-lanes.mjs
+      - server/public-tool-radar.mjs
+      - server/public-radar-brief.mjs
+      - tests/public-radar-lanes.test.mjs
+      - tests/public-tool-radar.test.mjs
+      - tests/public-radar-brief.test.mjs
+      - docs/product/radares-multipista-v1-2026-12-03.md
+      - .github/workflows/public-radar-multipista.yml
+permissions:
+  contents: read
+concurrency:
+  group: radar-multipista-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  public-only:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22.13.1'
+          package-manager-cache: false
+      - name: Record exact HEAD and runtime
+        run: |
+          git rev-parse HEAD
+          node --version
+      - name: Test all radar public contracts on synthetic fixtures
+        run: node --test tests/public-radar-observations.test.mjs tests/public-radar-lanes.test.mjs tests/public-tool-radar.test.mjs tests/public-radar-brief.test.mjs
