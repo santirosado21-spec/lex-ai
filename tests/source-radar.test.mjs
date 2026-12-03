@@ -125,3 +125,14 @@ test('radar.sources: sólo lectura, por despacho, y avisa cuando la biblioteca c
  // El radar no decide nada: la propuesta sigue pendiente.
  assert.equal((await service.dispatch('agent.pending', {matterId:m.id}))[0].status, 'pending');
 });
+
+test('P2 de la revisión: identidad exacta del artículo y tope sólo sobre propuestas vigiladas', () => {
+ // La biblioteca devuelve otro artículo (p. ej. por plegado de diacríticos): no se compara contra él.
+ const folded = createCurrentLookup({lookupArticle:() => ({lawId:LAW, article:'5-Ñ', version:V2, text:NEW, title:'Ley Ficticia'})});
+ assert.equal(folded({lawId:LAW, articleId:'5-N'}), null);
+ assert.equal(createCurrentLookup({lookupArticle:() => ({lawId:LAW, article:'7', version:V2, text:NEW})})({lawId:LAW, articleId:'7'}).versionDate, '2026-06-01');
+ // Miles de propuestas cerradas no tumban el radar.
+ const closed = Array.from({length:6000}, (_, i) => proposal({id:`r${i}`, status:'rejected'}));
+ assert.equal(radar([...closed, proposal()], {versionId:V1, versionDate:'2025-03-15', text:OLD}).counts.current, 1);
+ assert.throws(() => radar(Array.from({length:5001}, (_, i) => proposal({id:`a${i}`})), null), /demasiadas/);
+});

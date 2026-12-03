@@ -468,7 +468,7 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
       case 'radar.sources': {
         // Sólo lectura, todo el despacho: citas del agente frente a la edición cargada hoy en la biblioteca local.
         reminderFields(p??{},[]);const w=requireWorkspace();const matters=listMatters();
-        return buildSourceRadar({workspaceId:w.id,matters,proposals:matters.flatMap(m=>store.listAgentProposals(w.id,m.id)),lookupCurrent:createCurrentLookup(publicLibrary)});
+        return buildSourceRadar({workspaceId:w.id,matters,proposals:matters.flatMap(m=>store.listAgentProposals(w.id,m.id).filter(item=>item.status==='pending'||item.status==='approved')),lookupCurrent:createCurrentLookup(publicLibrary)});
       }
       case 'approval.inbox': {
         // Sólo lectura: arma la bandeja «Por aprobar» de un asunto. Decidir sigue en agent.approve/reject y reminder.update.

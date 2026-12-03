@@ -4,7 +4,7 @@ import {api} from './api';
 
 type RadarStatus = 'text_changed'|'article_missing'|'library_older'|'integrity'|'new_edition_same_text'|'current';
 interface RadarUse {matterId:string; matterTitle:string; proposalId:string; proposalStatus:string; title:string}
-interface RadarAlert {lawId:string; articleId:string; citedVersionId:string; citedVersionDate:string; status:RadarStatus; current:{versionId:string; versionDate:string|null; title:string|null}|null; fractions:string[]; uses:RadarUse[]}
+interface RadarAlert {lawId:string; articleId:string; citedVersionId:string; passageSha256:string; citedVersionDate:string; status:RadarStatus; current:{versionId:string; versionDate:string|null; title:string|null}|null; fractions:string[]; uses:RadarUse[]}
 interface SourceRadar {watchedProposals:number; citedPassages:number; counts:Record<RadarStatus,number>; alerts:RadarAlert[]; truncated:number; note:string}
 
 const statusText:Record<Exclude<RadarStatus,'current'>,{label:string; help:string}>={
@@ -15,7 +15,7 @@ const statusText:Record<Exclude<RadarStatus,'current'>,{label:string; help:strin
   new_edition_same_text:{label:'Edición nueva, mismo texto',help:'Hay una edición más reciente, pero el artículo citado no cambió.'},
 };
 const proposalStatus:Record<string,string>={pending:'pendiente',approved:'aprobada'};
-const when=(value?:string|null)=>value?new Intl.DateTimeFormat('es-MX',{dateStyle:'medium'}).format(new Date(`${value}T12:00:00`)):'sin fecha';
+const when=(value?:string|null)=>{if(!value)return 'sin fecha';const date=new Date(`${value}T12:00:00`);return Number.isNaN(date.getTime())?'fecha no válida':new Intl.DateTimeFormat('es-MX',{dateStyle:'medium'}).format(date);};
 
 export default function SourceRadarView() {
   const titleId=useId();
@@ -36,14 +36,15 @@ export default function SourceRadarView() {
     <div className="page-heading pending-heading"><div><p className="eyebrow">Todo el despacho</p><h1 id={titleId}>Radar de reformas</h1>
       <p>Las leyes que el agente citó en tus asuntos, comparadas con la edición que hoy tiene la biblioteca de este equipo.</p></div>
       <div className="source-radar-actions">
-        {radar?<span className="approval-inbox-counts" aria-label="Resumen">{urgent} por revisar · {radar.counts.new_edition_same_text} sin cambio de texto · {radar.counts.current} al día</span>:null}
+        {radar?<span className="approval-inbox-counts" role="status">{urgent} por revisar · {radar.counts.new_edition_same_text} sin cambio de texto · {radar.counts.current} coinciden con la edición cargada</span>:null}
         <button className="secondary" type="button" disabled={loading} onClick={()=>void load()}><RefreshCw size={15} aria-hidden="true"/>{loading?'Revisando…':'Revisar de nuevo'}</button>
       </div></div>
+    {loading&&!radar?<p className="pending-loading" role="status">Revisando citas…</p>:null}
     {error?<div className="pending-error" role="alert"><span>{error}</span><button className="text-button" type="button" onClick={()=>setError('')}>Cerrar</button></div>:null}
     {radar&&!radar.alerts.length&&!loading?<p className="pending-all-clear"><Radar size={15} aria-hidden="true"/> {radar.citedPassages===1?'La cita vigilada coincide con la edición cargada.':radar.citedPassages?`Las ${radar.citedPassages} citas vigiladas coinciden con la edición cargada.`:'Todavía no hay citas del agente que vigilar.'}</p>:null}
     {radar&&radar.truncated>0?<p className="pending-legal-note" role="status">Se muestran las {radar.alerts.length} alertas más graves; faltan {radar.truncated}.</p>:null}
     {radar?.alerts.length?<div className="pending-list">{radar.alerts.map(alert=>{const text=statusText[alert.status as Exclude<RadarStatus,'current'>];
-      return <article className="pending-card source-radar-card" data-status={alert.status} key={`${alert.lawId}-${alert.citedVersionId}-${alert.articleId}`}>
+      return <article className="pending-card source-radar-card" data-status={alert.status} key={`${alert.lawId}-${alert.citedVersionId}-${alert.articleId}-${alert.passageSha256}`}>
       <div className="pending-card-main">
         <div className="pending-card-labels"><span data-status={alert.status}>{text.label}</span><span>{alert.uses.length===1?'1 propuesta':`${alert.uses.length} propuestas`}</span></div>
         <h3><BookOpen size={14} aria-hidden="true"/> {alert.current?.title??alert.lawId}, art. {alert.articleId}{alert.fractions.length?`, fr. ${alert.fractions.join(', ')}`:''}</h3>

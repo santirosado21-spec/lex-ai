@@ -11,9 +11,9 @@ import path from 'node:path';
 // Datos FICTICIOS: el radar de todo el despacho con una reforma de texto y una edición nueva sin cambio.
 const use = (id, matterTitle, title, status = 'approved') => ({matterId:`m-${id}`, matterTitle, proposalId:id, proposalStatus:status, title});
 const alerts = [
- {lawId:'MX-FED-FICTICIA', articleId:'7', citedVersionId:'MX-FED-FICTICIA@2025-03-15+0123456789abcdef', citedVersionDate:'2025-03-15', status:'text_changed',
+ {lawId:'MX-FED-FICTICIA', passageSha256:'a'.repeat(64), articleId:'7', citedVersionId:'MX-FED-FICTICIA@2025-03-15+0123456789abcdef', citedVersionDate:'2025-03-15', status:'text_changed',
   current:{versionId:'MX-FED-FICTICIA@2026-06-01+fedcba9876543210', versionDate:'2026-06-01', title:'Ley Ficticia'}, fractions:['II'], uses:[use('p1', 'Asunto ficticio A', 'Contestar demanda ficticia'), use('p2', 'Asunto ficticio B', 'Plazo ficticio', 'pending')]},
- {lawId:'MX-FED-FICTICIA', articleId:'9', citedVersionId:'MX-FED-FICTICIA@2025-03-15+0123456789abcdef', citedVersionDate:'2025-03-15', status:'new_edition_same_text',
+ {lawId:'MX-FED-FICTICIA', passageSha256:'b'.repeat(64), articleId:'9', citedVersionId:'MX-FED-FICTICIA@2025-03-15+0123456789abcdef', citedVersionDate:'2025-03-15', status:'new_edition_same_text',
   current:{versionId:'MX-FED-FICTICIA@2026-06-01+fedcba9876543210', versionDate:'2026-06-01', title:'Ley Ficticia'}, fractions:[], uses:[use('p3', 'Asunto ficticio A', 'Seguimiento ficticio')]},
 ];
 const radar = list => ({watchedProposals:3, citedPassages:list.length + 1, truncated:0, alerts:list, note:'Compara con la edición cargada en este equipo. No afirma vigencia: confirma con la fuente oficial.',
@@ -37,7 +37,7 @@ test('el radar muestra lo que cambió, dónde se usa, y se puede volver a revisa
   });
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/fixtures/source-radar/index.html#token=synthetic`);
   await expect(page.getByRole('heading', {name:'Radar de reformas'})).toBeVisible();
-  await expect(page.getByText('1 por revisar · 1 sin cambio de texto · 1 al día')).toBeVisible();
+  await expect(page.getByText('1 por revisar · 1 sin cambio de texto · 1 coinciden con la edición cargada')).toBeVisible();
   const cards = page.locator('article.source-radar-card');
   await expect(cards).toHaveCount(2);
   await expect(cards.nth(0)).toContainText('El artículo cambió');

@@ -19,13 +19,16 @@ const MAX_PROPOSALS = 5000;
 const MAX_ALERTS = 500;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-// Edición que HOY tiene cargada la biblioteca pública local para (ley, artículo). La fecha sale del
+// Edición que HOY tiene cargada la biblioteca pública local para (ley, artículo). Supuesto: la biblioteca
+// guarda UNA edición por ley (ver approval-inbox-library.mjs); si algún día guarda varias, hay que elegir
+// explícitamente la de fecha más reciente en lugar de confiar en el orden de `lookupArticle`. La fecha sale del
 // identificador de la propia biblioteca (`LEY@AAAA-MM-DD+pdfSha16`); si no lo trae, queda sin fecha.
 export function createCurrentLookup(publicLibrary) {
  return ({lawId, articleId}) => {
   if (!publicLibrary || typeof publicLibrary.lookupArticle !== 'function') return null;
   const found = publicLibrary.lookupArticle({lawId, articleId});
-  if (!found || found.lawId !== lawId || typeof found.version !== 'string' || typeof found.text !== 'string') return null;
+  // Identidad exacta del artículo: la búsqueda de la biblioteca pliega diacríticos («5-Ñ» ≈ «5-N»), el radar no.
+  if (!found || found.lawId !== lawId || found.article !== articleId || typeof found.version !== 'string' || typeof found.text !== 'string') return null;
   const dated = /^(.+)@(\d{4}-\d{2}-\d{2})\+[a-f0-9]{16}$/.exec(found.version);
   return {versionId:found.version, versionDate:dated && dated[1] === lawId ? dated[2] : null, text:found.text, title:found.title};
  };
@@ -54,7 +57,8 @@ function classify(citation, found) {
 export function buildSourceRadar({workspaceId, matters, proposals, lookupCurrent}) {
  if (typeof workspaceId !== 'string' || !workspaceId) throw new Error('Radar: despacho inválido.');
  if (!Array.isArray(matters) || !Array.isArray(proposals) || typeof lookupCurrent !== 'function') throw new Error('Radar: datos inválidos.');
- if (proposals.length > MAX_PROPOSALS) throw new Error('Radar: demasiadas propuestas para revisar en una sola pasada.');
+ // Sólo cuentan para el tope las propuestas vigiladas: el historial de rechazadas o vencidas no debe tumbar el radar.
+ if (proposals.filter(p => p && WATCHED.has(p.status)).length > MAX_PROPOSALS) throw new Error('Radar: demasiadas propuestas para revisar en una sola pasada.');
  const matterTitle = new Map(matters.filter(m => m && m.workspaceId === workspaceId && typeof m.id === 'string').map(m => [m.id, String(m.title ?? '').slice(0, 200)]));
  const groups = new Map();
  const cache = new Map();
@@ -78,7 +82,7 @@ export function buildSourceRadar({workspaceId, matters, proposals, lookupCurrent
      cache.set(lookupKey, found);
     }
     const {status, current} = classify(citation, cache.get(lookupKey));
-    group = {lawId:citation.lawId, articleId:citation.articleId, citedVersionId:citation.versionId, citedVersionDate:citation.versionDate,
+    group = {lawId:citation.lawId, articleId:citation.articleId, citedVersionId:citation.versionId, citedVersionDate:citation.versionDate, passageSha256:citation.passageSha256,
      status, current, fractions:new Set(), uses:[]};
     groups.set(key, group);
    }
