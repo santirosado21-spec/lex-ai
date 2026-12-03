@@ -11,7 +11,7 @@ const LIB = {
 };
 const LATEST = {'MX-FIC-LEY': {versionId:'v2026-06-01', versionDate:'2026-06-01'}, 'MX-FIC-COD': {versionId:'v2025-03-15', versionDate:'2025-03-15'}};
 let lookups = 0;
-const lookup = ({lawId, versionId, articleId}) => { lookups++; return LIB[`${lawId}|${versionId}|${articleId}`] ?? null; };
+const lookup = ({lawId, versionId, articleId}) => { lookups++; const hit = LIB[`${lawId}|${versionId}|${articleId}`]; return hit ? {...hit, versionDate:versionId.slice(1)} : null; };
 const latestVersion = lawId => LATEST[lawId] ?? null;
 const scope = {workspaceId:'ws-ficticio', matterId:'asunto-a'};
 const now = '2026-07-01T12:00:00.000Z';
@@ -173,5 +173,18 @@ test('fracción citada que no consta en el artículo bloquea; versión posterior
  const undated = build({proposals:[], latestVersion:() => ({versionId:'v-nueva', versionDate:null})}).items[0];
  assert.equal(undated.sources[0].status, 'superseded');
  assert.equal(undated.sources[0].latestVersionDate, null);
+ assert.equal(undated.canApprove, false);
+});
+
+test('la fecha de edición de una cita debe ser la que acredita la biblioteca, no la que trae la cita', () => {
+ const forged = {...codCite(), versionDate:'1999-12-31'};
+ const item = build({proposals:[proposal({citations:[forged]})], reminders:[]}).items[0];
+ assert.equal(item.sources[0].status, 'version_mismatch');
+ assert.equal(item.sources[0].editionVersionDate, '2025-03-15');
+ assert.equal(item.canApprove, false);
+ assert.match(item.blockers.join(' '), /fecha de edición citada no corresponde/);
+ // Una biblioteca que no acredita la fecha de la edición deja la fuente sin verificar.
+ const undated = buildApprovalInbox({scope, now, lookup:args => { const hit = lookup(args); return hit ? {...hit, versionDate:undefined} : null; }, proposals:[proposal()], reminders:[]}).items[0];
+ assert.equal(undated.sources[0].status, 'version_unverified');
  assert.equal(undated.canApprove, false);
 });

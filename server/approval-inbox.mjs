@@ -63,7 +63,9 @@ function citation(raw) {
 }
 
 /**
- * lookup({lawId,versionId,articleId,fraction}) -> {text, title?, fractions?: string[]} | null
+ * lookup({lawId,versionId,articleId,fraction}) -> {text, versionDate, title?, fractions?: string[]} | null
+ * `versionDate` es la fecha AUTÉNTICA de la edición según la biblioteca: la cita debe traer exactamente esa.
+ * Si la biblioteca no puede dar una fecha válida, la fuente queda sin verificar (nunca se acepta la del agente).
  * latestVersion(lawId) -> {versionId, versionDate} | null
  * El hash cubre el artículo completo; una fracción citada debe constar en `fractions`.
  */
@@ -71,6 +73,8 @@ function verify(source, {lookup, latestVersion}) {
  const found = library(lookup, {lawId:source.lawId, versionId:source.versionId, articleId:source.articleId, fraction:source.fraction});
  if (!object(found) || typeof found.text !== 'string') return {...source, title:null, status:'missing'};
  const title = typeof found.title === 'string' ? found.title.slice(0,200) : null;
+ if (!validDate(found.versionDate)) return {...source, title, status:'version_unverified'};
+ if (found.versionDate !== source.versionDate) return {...source, title, status:'version_mismatch', editionVersionDate:found.versionDate};
  if (passageSha256(found.text) !== source.passageSha256) return {...source, title, status:'changed'};
  if (source.fraction !== null && !(Array.isArray(found.fractions) && found.fractions.includes(source.fraction)))
   return {...source, title, status:'fraction_unverified'};
@@ -84,7 +88,22 @@ function verify(source, {lookup, latestVersion}) {
  return {...source, title, status:'verified'};
 }
 
+/** Valida y normaliza las citas que un agente adjunta a su propuesta (mismas reglas que la bandeja). */
+export function validateCitations(list) {
+ if (!Array.isArray(list) || list.length === 0 || list.length > MAX_SOURCES) fail('invalid_source');
+ const out = list.map(citation);
+ if (new Set(out.map(s => JSON.stringify([s.lawId, s.versionId, s.articleId, s.fraction]))).size !== out.length) fail('duplicate_source');
+ return out;
+}
+/** Verifica citas contra la biblioteca local; devuelve el estado de cada una (verified, changed, missing…). */
+export function verifyCitations(list, libs) {
+ if (!libs || typeof libs.lookup !== 'function') fail('invalid_library');
+ return validateCitations(list).map(source => verify(source, libs));
+}
+
 const BLOCKS = {missing:'Fuente no encontrada en la biblioteca local.', changed:'El texto de la fuente cambió desde que se propuso.',
+ version_mismatch:'La fecha de edición citada no corresponde a la edición de la biblioteca local.',
+ version_unverified:'La biblioteca local no acredita la fecha de esta edición.',
  fraction_unverified:'La fracción citada no consta en el artículo de la biblioteca local.',
  superseded:'Hay una versión posterior (o sin fecha) del instrumento: confirma vigencia antes de aprobar.'};
 

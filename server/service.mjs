@@ -26,7 +26,7 @@ import {createReplyDrafts} from './reply-drafts.mjs';
 import {createLocalEmail} from './local-email.mjs';
 import {createProactiveDrafts} from './proactive-drafts.mjs';
 import {createStateLibrary} from './state-library.mjs';
-import {buildApprovalInbox,decide as decideApproval} from './approval-inbox.mjs';
+import {buildApprovalInbox,decide as decideApproval,verifyCitations} from './approval-inbox.mjs';
 import {createInboxLibrary} from './approval-inbox-library.mjs';
 
 const now=()=>new Date().toISOString();
@@ -359,7 +359,10 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
         agentLog({workspaceId:w.id,matterId:request.matterId,origin:request.origin,action:request.action,argsHash:agentArgsHash(request.args),decision:'auto-allowed'});
         return {status:'completed',action:request.action,result};
       }
-      const proposal={id:randomUUID(),workspaceId:w.id,matterId:request.matterId,action:request.action,args:request.args,argsHash:agentArgsHash(request.args),origin:request.origin,status:'pending',createdAt,expiresAt,decidedAt:null,result:null};
+      // Una cita exacta no puede declarar una fecha de edición distinta de la que acredita la biblioteca local.
+      if(request.citations.length&&verifyCitations(request.citations,createInboxLibrary({publicLibrary})).some(source=>source.status==='version_mismatch'))
+        throw new Error('La fecha de edición citada no corresponde a la edición de la biblioteca local.');
+      const proposal={id:randomUUID(),workspaceId:w.id,matterId:request.matterId,action:request.action,args:request.args,argsHash:agentArgsHash(request.args),citations:request.citations,origin:request.origin,status:'pending',createdAt,expiresAt,decidedAt:null,result:null};
       store.transaction(()=>{store.createAgentProposal(proposal);agentLog({...proposal,decision:'pending'});});return proposalView(proposal);
     }
     if(action==='agent.pending') {
@@ -395,6 +398,11 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
           proposal.status='expired';proposal.decidedAt=agentNow();proposal.result={reason:'expired'};store.updateAgentProposal(proposal);agentLog({...proposal,decision:'expired'});return proposalView(proposal);
         }
         agentScope(proposal.matterId);
+        // Si la propuesta declara fundamento, cada cita debe seguir verificándose DENTRO de la transacción.
+        if(proposal.citations?.length){
+          const sources=verifyCitations(proposal.citations,createInboxLibrary({publicLibrary}));
+          if(sources.some(source=>source.status!=='verified'))throw new Error('Una fuente citada ya no se puede verificar en la biblioteca local: revisa la propuesta.');
+        }
         const result=executeAgentAction(proposal.action,proposal.args,proposal.matterId,prepared);
         proposal.status='approved';proposal.decidedAt=agentNow();proposal.result={completed:true};
         if(store.updateAgentProposal(proposal)!==1)throw new Error('La propuesta de agente ya no está pendiente.');

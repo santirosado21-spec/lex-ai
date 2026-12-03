@@ -114,6 +114,8 @@ export function createStore(dataDir,{pilotPassphrase}={}) {
     );`);
   // Add exact paused time without rewriting existing entries or the schema marker.
   // Older timers have only rounded minutes; their lost sub-minute history is unknown.
+  // Citas opcionales de las propuestas del agente (bandeja «Por aprobar»). Filas anteriores quedan sin citas.
+  if(!db.prepare('PRAGMA table_info(agent_action_proposals)').all().some(column=>column.name==='citations_json'))db.exec('ALTER TABLE agent_action_proposals ADD COLUMN citations_json TEXT');
   if(!db.prepare('PRAGMA table_info(active_timers)').all().some(column=>column.name==='accumulated_milliseconds')){
     db.exec('BEGIN IMMEDIATE');
     try{db.exec('ALTER TABLE active_timers ADD COLUMN accumulated_milliseconds INTEGER CHECK(accumulated_milliseconds >= 0); UPDATE active_timers SET accumulated_milliseconds=accumulated_minutes*60000; COMMIT');}
@@ -198,19 +200,19 @@ export function createStore(dataDir,{pilotPassphrase}={}) {
     },
     createAgentProposal(proposal) {
       db.prepare(`INSERT INTO agent_action_proposals
-        (id,workspace_id,matter_id,action,args_json,args_hash,origin,status,created_at,expires_at,decided_at,result_json)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(proposal.id,proposal.workspaceId,proposal.matterId,proposal.action,JSON.stringify(proposal.args),proposal.argsHash,proposal.origin,proposal.status,proposal.createdAt,proposal.expiresAt,null,null);
+        (id,workspace_id,matter_id,action,args_json,args_hash,origin,status,created_at,expires_at,decided_at,result_json,citations_json)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(proposal.id,proposal.workspaceId,proposal.matterId,proposal.action,JSON.stringify(proposal.args),proposal.argsHash,proposal.origin,proposal.status,proposal.createdAt,proposal.expiresAt,null,null,JSON.stringify(proposal.citations??[]));
       return proposal;
     },
     getAgentProposal(id) {
       const row=db.prepare('SELECT * FROM agent_action_proposals WHERE id=?').get(id);
-      return row?{id:row.id,workspaceId:row.workspace_id,matterId:row.matter_id,action:row.action,args:JSON.parse(row.args_json),argsHash:row.args_hash,origin:row.origin,status:row.status,createdAt:row.created_at,expiresAt:row.expires_at,decidedAt:row.decided_at,result:row.result_json?JSON.parse(row.result_json):null}:null;
+      return row?{id:row.id,workspaceId:row.workspace_id,matterId:row.matter_id,action:row.action,args:JSON.parse(row.args_json),argsHash:row.args_hash,citations:row.citations_json?JSON.parse(row.citations_json):[],origin:row.origin,status:row.status,createdAt:row.created_at,expiresAt:row.expires_at,decidedAt:row.decided_at,result:row.result_json?JSON.parse(row.result_json):null}:null;
     },
     listAgentProposals(workspaceId,matterId) {
       const rows=matterId===undefined||matterId===null
         ?db.prepare('SELECT * FROM agent_action_proposals WHERE workspace_id=? ORDER BY created_at').all(workspaceId)
         :db.prepare('SELECT * FROM agent_action_proposals WHERE workspace_id=? AND matter_id=? ORDER BY created_at').all(workspaceId,matterId);
-      return rows.map(row=>({id:row.id,workspaceId:row.workspace_id,matterId:row.matter_id,action:row.action,args:JSON.parse(row.args_json),argsHash:row.args_hash,origin:row.origin,status:row.status,createdAt:row.created_at,expiresAt:row.expires_at,decidedAt:row.decided_at,result:row.result_json?JSON.parse(row.result_json):null}));
+      return rows.map(row=>({id:row.id,workspaceId:row.workspace_id,matterId:row.matter_id,action:row.action,args:JSON.parse(row.args_json),argsHash:row.args_hash,citations:row.citations_json?JSON.parse(row.citations_json):[],origin:row.origin,status:row.status,createdAt:row.created_at,expiresAt:row.expires_at,decidedAt:row.decided_at,result:row.result_json?JSON.parse(row.result_json):null}));
     },
     updateAgentProposal(proposal) {
       const result=db.prepare(`UPDATE agent_action_proposals SET status=?,decided_at=?,result_json=? WHERE id=? AND workspace_id=? AND status='pending'`).run(proposal.status,proposal.decidedAt,proposal.result===null?null:JSON.stringify(proposal.result),proposal.id,proposal.workspaceId);

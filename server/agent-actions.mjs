@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { validateCitations } from './approval-inbox.mjs';
 
 /** The entire capability surface available to the in-app agent. */
 export const AGENT_ACTIONS=Object.freeze({
@@ -44,8 +45,11 @@ function exactArgs(action,args) {
 /** Validates syntax only; service re-validates all current scope at execution time. */
 export function validateAgentRequest(request) {
   if(!isObject(request))throw new Error('Solicitud de agente inválida.');
-  for(const key of Object.keys(request))if(!['matterId','action','args','origin'].includes(key))throw new Error(`Campo de agente no admitido: ${key}.`);
+  for(const key of Object.keys(request))if(!['matterId','action','args','origin','citations'].includes(key))throw new Error(`Campo de agente no admitido: ${key}.`);
   const {matterId,action,args,origin}=request;
+  // Fundamento opcional: citas exactas a la biblioteca local (ley, artículo, fracción, versión y hash del pasaje).
+  let citations=[];
+  if(request.citations!==undefined){try{citations=validateCitations(request.citations);}catch{throw new Error('Citas de la propuesta inválidas.');}}
   if(typeof action!=='string'||!Object.hasOwn(AGENT_ACTIONS,action))throw new Error('Acción de agente no registrada.');
   if(origin!=='user'&&origin!=='agent')throw new Error('Origen de propuesta inválido.');
   const definition=exactArgs(action,args);
@@ -83,7 +87,7 @@ export function validateAgentRequest(request) {
       if(!identifier(args.answerId))throw new Error('Respuesta inválida.');
       break;
   }
-  return {definition,args:{...args},matterId:matterId??null,action,origin};
+  return {definition,args:{...args},matterId:matterId??null,action,origin,citations};
 }
 
 export function agentArgsHash(args) {return createHash('sha256').update(JSON.stringify(args)).digest('hex');}

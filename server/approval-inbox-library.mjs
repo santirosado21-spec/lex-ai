@@ -37,7 +37,9 @@ export function createInboxLibrary({publicLibrary} = {}) {
   try { source = publicLibrary.getSource('PUB-' + sha256(`${versionId}:art:${articleId}`)); } catch { return null; }
   // Identidad exacta: el registro devuelto debe ser precisamente la ley, la edición y el artículo citados.
   if (!source || source.lawId !== lawId || source.version !== versionId || source.article !== articleId || typeof source.text !== 'string') return null;
-  return {text:source.text, title:typeof source.title === 'string' ? source.title : null, fractions:fractionsOf(source.text)};
+  // La fecha de la edición sale del propio identificador de la biblioteca (`LEY@AAAA-MM-DD+pdfSha16`), nunca de la cita.
+  const dated = /^(.+)@(\d{4}-\d{2}-\d{2})\+[a-f0-9]{16}$/.exec(source.version);
+  return {text:source.text, versionDate:dated && dated[1] === lawId ? dated[2] : null, title:typeof source.title === 'string' ? source.title : null, fractions:fractionsOf(source.text)};
  };
  return {lookup};
 }
