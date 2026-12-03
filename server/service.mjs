@@ -29,6 +29,7 @@ import {createStateLibrary} from './state-library.mjs';
 import {buildApprovalInbox,decide as decideApproval,verifyCitations,validateCitations} from './approval-inbox.mjs';
 import {createInboxLibrary,resolveSourceCitation} from './approval-inbox-library.mjs';
 import {buildSourceRadar,createCurrentLookup} from './source-radar.mjs';
+import {buildFirmGalaxy} from './firm-galaxy.mjs';
 
 const now=()=>new Date().toISOString();
 const identifier=v=>typeof v==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(v);
@@ -464,6 +465,18 @@ export async function createService({dataDir,corpusPath,inference,stt:injectedSt
       }
       case 'reminder.list': {
         return listReminders(p);
+      }
+      case 'galaxy.firm': {
+        // Sólo lectura: el mapa del despacho (o el grafo local de un asunto). Nada sale del equipo.
+        reminderFields(p??{},['matterId']);const w=requireWorkspace();const matters=listMatters();
+        if(p?.matterId!==undefined)matter(p.matterId);
+        const lawTitles=new Map();
+        for(const lib of [publicLibrary,stateLibrary]){try{for(const law of lib?.status?.()?.laws??[])if(law&&typeof law.id==='string')lawTitles.set(law.id,law.title);}catch{}}
+        return buildFirmGalaxy({workspaceId:w.id,matters,lawTitles,focusMatterId:p?.matterId,
+          documents:matters.flatMap(m=>store.list('document',m.id).map(({text:_,...d})=>d)),
+          answers:matters.flatMap(m=>store.list('answer',m.id)),
+          proposals:matters.flatMap(m=>store.listAgentProposals(w.id,m.id)),
+          reminders:matters.flatMap(m=>store.listReminders(w.id,m.id))});
       }
       case 'radar.sources': {
         // Sólo lectura, todo el despacho: citas del agente frente a la edición cargada hoy en la biblioteca local.
